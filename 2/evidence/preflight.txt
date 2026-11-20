@@ -1,0 +1,16 @@
+== preflight 2026-11-20T13:48:26Z ==
+Darwin macbook 25.4.0 Darwin Kernel Version 25.4.0: Thu Mar 19 19:31:56 PDT 2026; root:xnu-12377.101.15~1/RELEASE_ARM64_T6030 arm64
+[ ok ] docker: Docker version 29.9.3, build 5457199
+[ ok ] docker compose: 5.7.1
+[ ok ] память Docker: 7933 МиБ
+архитектура: aarch64
+[ ok ] vm.max_map_count=262144
+[ ok ] порт 3001 свободен
+[ ok ] порт 5601 свободен
+[ ok ] порт 8081 свободен
+[ ok ] порт 9090 свободен
+[ ok ] порт 9200 свободен
+[ ok ] порт 16686 свободен
+[ ok ] curl найден
+[ ok ] python3 найден
+ИТОГ: окружение готово

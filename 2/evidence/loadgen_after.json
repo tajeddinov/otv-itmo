@@ -1,0 +1,14 @@
+{
+  "phase": "after",
+  "run_id": "after-mwpirndc-2b142c",
+  "seed_tag": "cf0a1d63fc63992f",
+  "n_total": 4718,
+  "n_5xx": 0,
+  "users_affected": 0,
+  "first_5xx_utc": "",
+  "start_utc": "2026-11-20T21:54:32Z",
+  "end_utc": "2026-11-20T21:57:02Z",
+  "burst_start_utc": "2026-11-20T21:55:01Z",
+  "p95_ms": 710,
+  "sig": "4dc93503fa04003cdf51df0b7cb83df8fdacb81ca327bc9a01ee4e82e3b74054"
+}

@@ -1,0 +1,61 @@
+postgres-1  | The files belonging to this database system will be owned by user "postgres".
+postgres-1  | This user must also own the server process.
+postgres-1  | 
+postgres-1  | The database cluster will be initialized with locale "en_US.utf8".
+postgres-1  | The default database encoding has accordingly been set to "UTF8".
+postgres-1  | The default text search configuration will be set to "english".
+postgres-1  | 
+postgres-1  | Data page checksums are disabled.
+postgres-1  | 
+postgres-1  | fixing permissions on existing directory /var/lib/postgresql/data ... ok
+postgres-1  | creating subdirectories ... ok
+postgres-1  | selecting dynamic shared memory implementation ... posix
+postgres-1  | selecting default max_connections ... 100
+postgres-1  | selecting default shared_buffers ... 128MB
+postgres-1  | selecting default time zone ... UTC
+postgres-1  | creating configuration files ... ok
+postgres-1  | running bootstrap script ... ok
+postgres-1  | sh: locale: not found
+postgres-1  | 2026-11-20 13:51:28.053 UTC [35] WARNING:  no usable system locales were found
+postgres-1  | performing post-bootstrap initialization ... ok
+postgres-1  | syncing data to disk ... ok
+postgres-1  | 
+postgres-1  | 
+postgres-1  | Success. You can now start the database server using:
+postgres-1  | initdb: warning: enabling "trust" authentication for local connections
+postgres-1  | initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+postgres-1  | 
+postgres-1  |     pg_ctl -D /var/lib/postgresql/data -l logfile start
+postgres-1  | 
+postgres-1  | waiting for server to start....2026-11-20 13:51:28.813 UTC [41] LOG:  starting PostgreSQL 16.4 on aarch64-unknown-linux-musl, compiled by gcc (Alpine 13.2.1_git20240309) 13.2.1 20240309, 64-bit
+postgres-1  | 2026-11-20 13:51:28.816 UTC [41] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+postgres-1  | 2026-11-20 13:51:28.825 UTC [44] LOG:  database system was shut down at 2026-11-20 13:51:28 UTC
+postgres-1  | 2026-11-20 13:51:28.829 UTC [41] LOG:  database system is ready to accept connections
+postgres-1  |  done
+postgres-1  | server started
+postgres-1  | CREATE DATABASE
+postgres-1  | 
+postgres-1  | 
+postgres-1  | /usr/local/bin/docker-entrypoint.sh: running /docker-entrypoint-initdb.d/00-init.sh
+postgres-1  | /usr/local/bin/docker-entrypoint.sh: /docker-entrypoint-initdb.d/00-init.sh: /bin/bash: bad interpreter: Permission denied
+postgres-1  | 
+postgres-1  | PostgreSQL Database directory appears to contain a database; Skipping initialization
+postgres-1  | 
+postgres-1  | 2026-11-20 13:51:58.547 UTC [1] LOG:  starting PostgreSQL 16.4 on aarch64-unknown-linux-musl, compiled by gcc (Alpine 13.2.1_git20240309) 13.2.1 20240309, 64-bit
+postgres-1  | 2026-11-20 13:51:58.547 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+postgres-1  | 2026-11-20 13:51:58.547 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+postgres-1  | 2026-11-20 13:51:58.553 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+postgres-1  | 2026-11-20 13:51:58.557 UTC [29] LOG:  database system was interrupted; last known up at 2026-11-20 13:51:28 UTC
+postgres-1  | 2026-11-20 13:51:58.652 UTC [29] LOG:  database system was not properly shut down; automatic recovery in progress
+postgres-1  | 2026-11-20 13:51:58.654 UTC [29] LOG:  redo starts at 0/14EFCC8
+postgres-1  | 2026-11-20 13:51:58.672 UTC [29] LOG:  invalid record length at 0/191AB10: expected at least 24, got 0
+postgres-1  | 2026-11-20 13:51:58.672 UTC [29] LOG:  redo done at 0/191AAC8 system usage: CPU: user: 0.00 s, system: 0.01 s, elapsed: 0.01 s
+postgres-1  | 2026-11-20 13:51:58.675 UTC [27] LOG:  checkpoint starting: end-of-recovery immediate wait
+postgres-1  | 2026-11-20 13:51:58.745 UTC [27] LOG:  checkpoint complete: wrote 924 buffers (2.8%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.030 s, sync=0.034 s, total=0.071 s; sync files=301, longest=0.006 s, average=0.001 s; distance=4267 kB, estimate=4267 kB; lsn=0/191AB10, redo lsn=0/191AB10
+postgres-1  | 2026-11-20 13:51:58.747 UTC [1] LOG:  database system is ready to accept connections
+postgres-1  | 2026-11-20 13:52:28.221 UTC [80] ERROR:  relation "orders" does not exist at character 22
+postgres-1  | 2026-11-20 13:52:28.221 UTC [80] STATEMENT:  SELECT count(*) FROM orders;
+postgres-1  | 2026-11-20 13:52:31.949 UTC [95] ERROR:  relation "orders" does not exist at character 22
+postgres-1  | 2026-11-20 13:52:31.949 UTC [95] STATEMENT:  SELECT count(*) FROM orders;
+postgres-1  | 2026-11-20 13:52:48.336 UTC [127] ERROR:  relation "orders" does not exist at character 22
+postgres-1  | 2026-11-20 13:52:48.336 UTC [127] STATEMENT:  SELECT count(*) FROM orders;

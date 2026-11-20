@@ -1,0 +1,114 @@
+{
+  "run_id": "after-mwpirndc-2b142c",
+  "start_utc": "2026-11-20T21:54:32Z",
+  "end_utc": "2026-11-20T21:57:02Z",
+  "prometheus": {
+    "query": "{job=\"orders\",__name__=~\"db_pool_max|db_pool_in_use|db_pool_waiting\"}[151s]",
+    "evaluation_time_utc": "2026-11-20T21:57:03.000Z",
+    "series": {
+      "db_pool_in_use": {
+        "peak": 16,
+        "samples": 30
+      },
+      "db_pool_max": {
+        "peak": 32,
+        "samples": 30
+      },
+      "db_pool_waiting": {
+        "peak": 0,
+        "samples": 30
+      }
+    }
+  },
+  "jaeger": {
+    "query": {
+      "service": "gateway",
+      "tags": "{\"http.status_code\": \"201\"}",
+      "start": 1795211672000000,
+      "end": 1795211823000000,
+      "limit": 30
+    },
+    "trace_id": "002ae074d24be22f37db43cbce540e57",
+    "checkout_duration_ms": 683.432,
+    "insert_operations": [
+      "pg.query:INSERT shop"
+    ],
+    "payment_span_id": "f859ce4bcba0e66f",
+    "payment_operation": "POST /charge",
+    "payment_span_start_utc": "2026-11-20T21:56:49.663Z",
+    "payment_span_end_utc": "2026-11-20T21:56:49.829Z"
+  },
+  "log_search": {
+    "size": 12,
+    "sort": [
+      {
+        "@timestamp": "asc"
+      }
+    ],
+    "_source": [
+      "@timestamp",
+      "ts",
+      "trace_id",
+      "span_id",
+      "request_id",
+      "user_id",
+      "order_id",
+      "service",
+      "message",
+      "status",
+      "duration_ms"
+    ],
+    "query": {
+      "term": {
+        "trace_id.keyword": "002ae074d24be22f37db43cbce540e57"
+      }
+    }
+  },
+  "logs": [
+    {
+      "@timestamp": "2026-11-20T21:56:49.662Z",
+      "message": "order created",
+      "span_id": "10d4d8e3c9868c08",
+      "ts": "2026-11-20T21:56:49.662Z",
+      "user_id": 88,
+      "request_id": "5efabc39-72e4-4632-9781-b1fa82ebf485",
+      "trace_id": "002ae074d24be22f37db43cbce540e57",
+      "service": "orders",
+      "order_id": "22006"
+    },
+    {
+      "@timestamp": "2026-11-20T21:56:49.828Z",
+      "service": "payments",
+      "trace_id": "002ae074d24be22f37db43cbce540e57",
+      "ts": "2026-11-20T21:56:49.828Z",
+      "span_id": "f859ce4bcba0e66f",
+      "request_id": "5efabc39-72e4-4632-9781-b1fa82ebf485",
+      "message": "charge processed",
+      "order_id": "22006"
+    },
+    {
+      "@timestamp": "2026-11-20T21:56:49.838Z",
+      "user_id": 88,
+      "ts": "2026-11-20T21:56:49.838Z",
+      "trace_id": "002ae074d24be22f37db43cbce540e57",
+      "order_id": "22006",
+      "request_id": "5efabc39-72e4-4632-9781-b1fa82ebf485",
+      "span_id": "10d4d8e3c9868c08",
+      "service": "orders",
+      "message": "order paid"
+    },
+    {
+      "@timestamp": "2026-11-20T21:56:49.841Z",
+      "message": "request",
+      "user_id": 88,
+      "span_id": "ffcc9ef6c5feb55f",
+      "duration_ms": 683,
+      "ts": "2026-11-20T21:56:49.841Z",
+      "trace_id": "002ae074d24be22f37db43cbce540e57",
+      "request_id": "5efabc39-72e4-4632-9781-b1fa82ebf485",
+      "status": 201,
+      "service": "gateway"
+    }
+  ],
+  "payment_log_delta_vs_span_end_ms": -1.77
+}

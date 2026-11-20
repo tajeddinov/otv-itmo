@@ -1,0 +1,52 @@
+{
+  "student_id": "409659",
+  "run_id": "before-mwp1o8aj-fd7c76",
+  "first_error_time_utc": "2026-11-20T13:56:30.359Z",
+  "users_affected": 120,
+  "failing_service": "orders",
+  "root_cause_class": "db_connection_pool",
+  "key_metric": {
+    "query": "max_over_time(db_pool_waiting{job=\"orders\"}[154s] @ 1795183110)",
+    "peak_value": 115
+  },
+  "trap_class": "log_time_offset",
+  "trace_ids": [
+    "2bdedfb7dc531def4070c36ff52bf8d2",
+    "b2154a5747bc32bd6f32a335cc7ca1c9",
+    "f71515753e311f6d9c344eaabdc09a3f"
+  ],
+  "changes": [
+    {
+      "what": ".env: ORDERS_DB_POOL_MAX",
+      "old": "6",
+      "new": "32"
+    },
+    {
+      "what": ".env: PAYMENTS_LOG_TIME_MODE",
+      "old": "local_naive",
+      "new": "utc_iso"
+    }
+  ],
+  "_allowed": {
+    "failing_service": [
+      "gateway",
+      "orders",
+      "payments",
+      "postgres",
+      "redis"
+    ],
+    "root_cause_class": [
+      "db_connection_pool",
+      "memory_limit_oom",
+      "missing_db_index",
+      "retry_amplification",
+      "cache_eviction"
+    ],
+    "trap_class": [
+      "log_time_offset",
+      "trace_context_lost",
+      "trace_sampling",
+      "metric_scrape_gap"
+    ]
+  }
+}
