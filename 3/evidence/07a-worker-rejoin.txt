@@ -1,0 +1,13 @@
+
+--- DinD restart diagnosis ---
+worker2-1  | time="2026-11-30T15:53:02.991347467Z" level=info msg="Starting up"
+worker2-1  | time="2026-11-30T15:53:02.992172175Z" level=info msg="containerd not running, starting managed containerd"
+worker2-1  | time="2026-11-30T15:53:02.992747300Z" level=info msg="containerd is still running" module=libcontainerd pid=35
+worker2-1  | time="2026-11-30T15:53:17.994638377Z" level=info msg="stopping healthcheck following graceful shutdown" module=libcontainerd
+worker2-1  | failed to start containerd: timeout waiting for containerd to start
+
+Recreate the lab VM-equivalent node container with its existing Docker data volume.
+ Container otv-lab3-worker2-1 Recreate 
+ Container otv-lab3-worker2-1 Recreated 
+ Container otv-lab3-worker2-1 Starting 
+ Container otv-lab3-worker2-1 Started 

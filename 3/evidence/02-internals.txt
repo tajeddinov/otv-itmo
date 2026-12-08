@@ -1,0 +1,194 @@
+container=4d310164ac847bfc4169c2ddf4f72063ba59cb3452f4d8759723d5b7e2c122ef pid=370
+driver=overlay2 driver_status=[["Backing Filesystem","extfs"],["Supports d_type","true"],["Using metacopy","false"],["Native Overlay Diff","true"],["userxattr","false"]] kernel=7.0.14-linuxkit cgroup=2
+
+--- Namespaces ---
+cgroup   container=cgroup:[4026536962] daemon-shell=cgroup:[4026532697]
+ipc      container=ipc:[4026536960] daemon-shell=ipc:[4026532695]
+mnt      container=mnt:[4026536958] daemon-shell=mnt:[4026532693]
+net      container=net:[4026536963] daemon-shell=net:[4026532698]
+pid      container=pid:[4026536961] daemon-shell=pid:[4026532696]
+user     container=user:[4026531837] daemon-shell=user:[4026531837]
+uts      container=uts:[4026536959] daemon-shell=uts:[4026532694]
+Name:	sleep
+Pid:	370
+PPid:	347
+NSpid:	370	1
+    PID    PPID COMMAND         COMMAND
+    347       1 containerd-shim /usr/local/bin/containerd-shim-runc-v2 -namespace moby -id 4d310164ac847bfc4169c2ddf4f72063ba59cb3452f4d8759723d5b7e2c122ef -address /var/run/docker/containerd/containerd.sock
+    370     347 sleep           sleep 3600
+
+--- cgroup v2 and live limits ---
+0::/docker/4d310164ac847bfc4169c2ddf4f72063ba59cb3452f4d8759723d5b7e2c122ef
+cgroup_path=/sys/fs/cgroup/docker/4d310164ac847bfc4169c2ddf4f72063ba59cb3452f4d8759723d5b7e2c122ef
+
+configured 0.75 CPU and 256 MiB
+outside cpu.max=75000 100000 memory.max=268435456
+inside cpu.max=75000 100000 memory.max=268435456
+cpu.stat before
+usage_usec 20991
+user_usec 12152
+system_usec 8838
+nice_usec 0
+nr_periods 4
+nr_throttled 0
+throttled_usec 0
+nr_bursts 0
+burst_usec 0
+Terminated
+cpu.stat after
+usage_usec 2302506
+user_usec 2210923
+system_usec 91582
+nice_usec 0
+nr_periods 34
+nr_throttled 29
+throttled_usec 724860
+nr_bursts 0
+burst_usec 0
+
+written directly to cgroupfs: 0.25 CPU and 128 MiB
+outside cpu.max=25000 100000 memory.max=134217728
+inside cpu.max=25000 100000 memory.max=134217728
+cpu.stat before
+usage_usec 2313348
+user_usec 2218702
+system_usec 94646
+nice_usec 0
+nr_periods 35
+nr_throttled 29
+throttled_usec 724860
+nr_bursts 1
+burst_usec 6782
+Terminated
+cpu.stat after
+usage_usec 3087504
+user_usec 2953781
+system_usec 133722
+nice_usec 0
+nr_periods 66
+nr_throttled 60
+throttled_usec 3014771
+nr_bursts 1
+burst_usec 6782
+same_container=4d310164ac847bfc4169c2ddf4f72063ba59cb3452f4d8759723d5b7e2c122ef same_pid=370 start_ticks=80365
+daemon configuration: NanoCpus=750000000 Memory=268435456
+
+--- overlay2 mount and copy-up ---
+479 321 0:79 / / rw,relatime - overlay overlay rw,lowerdir=/var/lib/docker/overlay2/l/MBYIZ734ZGVCEBNQJX6AWX5PTK:/var/lib/docker/overlay2/l/NLCYRWQ4ZA5UWXW647HUXMNJXE:/var/lib/docker/overlay2/l/I524QTVIT4257MIZDIP2KBFQVM:/var/lib/docker/overlay2/l/WUVMNUMBMWQ7LCX2JOG6AHSZ6X:/var/lib/docker/overlay2/l/5WYT2CBZRKHJMCGE5QBATL652L:/var/lib/docker/overlay2/l/HA2RHCMQOKWFPRCU4RHW52F3TK:/var/lib/docker/overlay2/l/UC6OFZMRREMAVGDVPTNE6E4L5Q:/var/lib/docker/overlay2/l/QA7REF25D57XDG35FOFVEZAFNO,upperdir=/var/lib/docker/overlay2/ca86b93f110c905ec9926baaa6d77208cd74d15aff20845c65c5cd6a5d3446ae/diff,workdir=/var/lib/docker/overlay2/ca86b93f110c905ec9926baaa6d77208cd74d15aff20845c65c5cd6a5d3446ae/work,nouserxattr
+upper=/var/lib/docker/overlay2/ca86b93f110c905ec9926baaa6d77208cd74d15aff20845c65c5cd6a5d3446ae/diff
+work=/var/lib/docker/overlay2/ca86b93f110c905ec9926baaa6d77208cd74d15aff20845c65c5cd6a5d3446ae/work
+merged=/var/lib/docker/overlay2/ca86b93f110c905ec9926baaa6d77208cd74d15aff20845c65c5cd6a5d3446ae/merged
+/var/lib/docker/overlay2/ca86b93f110c905ec9926baaa6d77208cd74d15aff20845c65c5cd6a5d3446ae/merged overlay
+before copy-up: lower and merged hashes
+d9161dc2dd80b8ec94b0e3f1bc740be34e59ddab2397f8f9a2243c71f730cfd9  /var/lib/docker/overlay2/l/NLCYRWQ4ZA5UWXW647HUXMNJXE/app/frontend.py
+d9161dc2dd80b8ec94b0e3f1bc740be34e59ddab2397f8f9a2243c71f730cfd9  /var/lib/docker/overlay2/ca86b93f110c905ec9926baaa6d77208cd74d15aff20845c65c5cd6a5d3446ae/merged/app/frontend.py
+after copy-up: lower, upper and merged hashes
+d9161dc2dd80b8ec94b0e3f1bc740be34e59ddab2397f8f9a2243c71f730cfd9  /var/lib/docker/overlay2/l/NLCYRWQ4ZA5UWXW647HUXMNJXE/app/frontend.py
+161874c06c0e1fd6032cf4bdff277b344199fb8996c80fb6d3583c035aca167f  /var/lib/docker/overlay2/ca86b93f110c905ec9926baaa6d77208cd74d15aff20845c65c5cd6a5d3446ae/diff/app/frontend.py
+161874c06c0e1fd6032cf4bdff277b344199fb8996c80fb6d3583c035aca167f  /var/lib/docker/overlay2/ca86b93f110c905ec9926baaa6d77208cd74d15aff20845c65c5cd6a5d3446ae/merged/app/frontend.py
+
+--- veth -> bridge -> NAT -> underlay ---
+peer_ifindex=13 veth=vethf6fd07c
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+tunl0@NONE       DOWN           
+gre0@NONE        DOWN           
+gretap0@NONE     DOWN           
+erspan0@NONE     DOWN           
+ip_vti0@NONE     DOWN           
+ip6_vti0@NONE    DOWN           
+sit0@NONE        DOWN           
+ip6tnl0@NONE     DOWN           
+ip6gre0@NONE     DOWN           
+eth0@if13        UP             172.17.0.2/16 
+default via 172.17.0.1 dev eth0 
+172.17.0.0/16 dev eth0 proto kernel scope link src 172.17.0.2 
+13: vethf6fd07c@if11: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue master docker0 state UP mode DEFAULT group default 
+    link/ether de:fb:67:8e:46:7f brd ff:ff:ff:ff:ff:ff link-netnsid 1 promiscuity 1 allmulti 1 minmtu 68 maxmtu 65535 
+    veth 
+    bridge_slave state forwarding priority 32 cost 2 hairpin off guard off root_block off fastleave off learning on flood on port_id 0x8001 port_no 0x1 designated_port 32769 designated_cost 0 designated_bridge 8000.3E:D3:CC:8D:5A:B3 designated_root 8000.3E:D3:CC:8D:5A:B3 hold_timer    0.00 message_age_timer    0.00 forward_delay_timer    8.42 topology_change_ack 0 config_pending 0 proxy_arp off proxy_arp_wifi off mcast_router 1 mcast_fast_leave off mcast_flood on bcast_flood on mcast_to_unicast off neigh_suppress off neigh_vlan_suppress off group_fwd_mask 0 group_fwd_mask_str 0x0 vlan_tunnel off isolated off locked off mab off addrgenmode eui64 numtxqueues 11 numrxqueues 11 gso_max_size 65536 gso_max_segs 65535 tso_max_size 524280 tso_max_segs 65535 gro_max_size 65536 gso_ipv4_max_size 65536 gro_ipv4_max_size 65536 
+13: vethf6fd07c@eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 master docker0 state forwarding priority 32 cost 2 
+default via 172.29.134.1 dev eth0 
+172.17.0.0/16 dev docker0 proto kernel scope link src 172.17.0.1 
+172.29.134.0/24 dev eth0 proto kernel scope link src 172.29.134.31 
+iptables v1.8.11 (nf_tables)
+-P INPUT ACCEPT
+-P FORWARD ACCEPT
+-P OUTPUT ACCEPT
+-N DOCKER
+-N DOCKER-BRIDGE
+-N DOCKER-CT
+-N DOCKER-FORWARD
+-N DOCKER-ISOLATION-STAGE-1
+-N DOCKER-ISOLATION-STAGE-2
+-N DOCKER-USER
+-A FORWARD -j DOCKER-USER
+-A FORWARD -j DOCKER-FORWARD
+-A DOCKER ! -i docker0 -o docker0 -j DROP
+-A DOCKER-BRIDGE -o docker0 -j DOCKER
+-A DOCKER-CT -o docker0 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+-A DOCKER-FORWARD -j DOCKER-CT
+-A DOCKER-FORWARD -j DOCKER-ISOLATION-STAGE-1
+-A DOCKER-FORWARD -j DOCKER-BRIDGE
+-A DOCKER-FORWARD -i docker0 -j ACCEPT
+-A DOCKER-ISOLATION-STAGE-1 -i docker0 ! -o docker0 -j DOCKER-ISOLATION-STAGE-2
+-A DOCKER-ISOLATION-STAGE-2 -o docker0 -j DROP
+-P PREROUTING ACCEPT
+-P INPUT ACCEPT
+-P OUTPUT ACCEPT
+-P POSTROUTING ACCEPT
+-N DOCKER
+-N DOCKER_OUTPUT
+-N DOCKER_POSTROUTING
+-A PREROUTING -m addrtype --dst-type LOCAL -j DOCKER
+-A OUTPUT -d 127.0.0.11/32 -j DOCKER_OUTPUT
+-A OUTPUT ! -d 127.0.0.0/8 -m addrtype --dst-type LOCAL -j DOCKER
+-A POSTROUTING -s 172.17.0.0/16 ! -o docker0 -j MASQUERADE
+-A POSTROUTING -d 127.0.0.11/32 -j DOCKER_POSTROUTING
+-A DOCKER -i docker0 -j RETURN
+-A DOCKER_OUTPUT -d 127.0.0.11/32 -p tcp -m tcp --dport 53 -j DNAT --to-destination 127.0.0.11:36519
+-A DOCKER_OUTPUT -d 127.0.0.11/32 -p udp -m udp --dport 53 -j DNAT --to-destination 127.0.0.11:58381
+-A DOCKER_POSTROUTING -s 127.0.0.11/32 -p tcp -m tcp --sport 36519 -j SNAT --to-source :53
+-A DOCKER_POSTROUTING -s 127.0.0.11/32 -p udp -m udp --sport 58381 -j SNAT --to-source :53
+Chain POSTROUTING (policy ACCEPT 0 packets, 0 bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+    0     0 MASQUERADE  all  --  *      !docker0  172.17.0.0/16        0.0.0.0/0           
+    0     0 DOCKER_POSTROUTING  all  --  *      *       0.0.0.0/0            127.0.0.11          
+outside-ok
+
+Capture on vethf6fd07c
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on vethf6fd07c, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+15:47:44.530525 IP 172.17.0.2.57004 > 172.29.134.40.9000: Flags [S], seq 3554957507, win 64240, options [mss 1460,sackOK,TS val 596626034 ecr 0,nop,wscale 10], length 0
+15:47:44.530634 IP 172.29.134.40.9000 > 172.17.0.2.57004: Flags [S.], seq 648488578, ack 3554957508, win 65160, options [mss 1460,sackOK,TS val 3593787381 ecr 596626034,nop,wscale 10], length 0
+15:47:44.530642 IP 172.17.0.2.57004 > 172.29.134.40.9000: Flags [.], ack 1, win 63, options [nop,nop,TS val 596626034 ecr 3593787381], length 0
+15:47:44.530678 IP 172.17.0.2.57004 > 172.29.134.40.9000: Flags [P.], seq 1:95, ack 1, win 63, options [nop,nop,TS val 596626034 ecr 3593787381], length 94
+4 packets captured
+13 packets received by filter
+0 packets dropped by kernel
+
+Capture on docker0
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on docker0, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+15:47:44.530542 IP 172.17.0.2.57004 > 172.29.134.40.9000: Flags [S], seq 3554957507, win 64240, options [mss 1460,sackOK,TS val 596626034 ecr 0,nop,wscale 10], length 0
+15:47:44.530634 IP 172.29.134.40.9000 > 172.17.0.2.57004: Flags [S.], seq 648488578, ack 3554957508, win 65160, options [mss 1460,sackOK,TS val 3593787381 ecr 596626034,nop,wscale 10], length 0
+15:47:44.530643 IP 172.17.0.2.57004 > 172.29.134.40.9000: Flags [.], ack 1, win 63, options [nop,nop,TS val 596626034 ecr 3593787381], length 0
+15:47:44.530680 IP 172.17.0.2.57004 > 172.29.134.40.9000: Flags [P.], seq 1:95, ack 1, win 63, options [nop,nop,TS val 596626034 ecr 3593787381], length 94
+4 packets captured
+13 packets received by filter
+0 packets dropped by kernel
+
+Capture on eth0
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+15:47:44.530601 IP 172.29.134.31.57004 > 172.29.134.40.9000: Flags [S], seq 3554957507, win 64240, options [mss 1460,sackOK,TS val 596626034 ecr 0,nop,wscale 10], length 0
+15:47:44.530631 IP 172.29.134.40.9000 > 172.29.134.31.57004: Flags [S.], seq 648488578, ack 3554957508, win 65160, options [mss 1460,sackOK,TS val 3593787381 ecr 596626034,nop,wscale 10], length 0
+15:47:44.530644 IP 172.29.134.31.57004 > 172.29.134.40.9000: Flags [.], ack 1, win 63, options [nop,nop,TS val 596626034 ecr 3593787381], length 0
+15:47:44.530682 IP 172.29.134.31.57004 > 172.29.134.40.9000: Flags [P.], seq 1:95, ack 1, win 63, options [nop,nop,TS val 596626034 ecr 3593787381], length 94
+4 packets captured
+13 packets received by filter
+0 packets dropped by kernel
+Chain POSTROUTING (policy ACCEPT 0 packets, 0 bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+    1    60 MASQUERADE  all  --  *      !docker0  172.17.0.0/16        0.0.0.0/0           
+    0     0 DOCKER_POSTROUTING  all  --  *      *       0.0.0.0/0            127.0.0.11          
+HTTPS example.com from inner container: OK

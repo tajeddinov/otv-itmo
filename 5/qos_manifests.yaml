@@ -1,0 +1,199 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: qos-benchmark
+data:
+  load_generator.py: |
+    import argparse
+    import json
+    import math
+    import os
+    import statistics
+    import time
+    from datetime import datetime, timezone
+    from pathlib import Path
+
+    CGROUP = Path("/sys/fs/cgroup")
+
+
+    def cgroup_values(name):
+        return {
+            key: int(value)
+            for key, value in (line.split() for line in (CGROUP / name).read_text().splitlines())
+        }
+
+
+    def cgroup_text(name):
+        return (CGROUP / name).read_text().strip()
+
+
+    def compute(rounds):
+        value = 0x409659
+        for _ in range(rounds):
+            value = (value * 1664525 + 1013904223) & 0xFFFFFFFF
+        return value
+
+
+    def main():
+        parser = argparse.ArgumentParser()
+        parser.add_argument("phase")
+        parser.add_argument("start_epoch", type=float)
+        parser.add_argument("duration_seconds", type=int)
+        parser.add_argument("--rounds", type=int, default=1_500_000)
+        args = parser.parse_args()
+
+        time.sleep(max(0, args.start_epoch - time.time()))
+        start_epoch = time.time()
+        time_start = time.monotonic()
+        cpu_start = cgroup_values("cpu.stat")
+        memory_events_start = cgroup_values("memory.events")
+        peak_memory = int(cgroup_text("memory.current"))
+        durations = []
+        checksum = None
+        while time.monotonic() - time_start < args.duration_seconds:
+            task_start = time.monotonic()
+            checksum = compute(args.rounds)
+            durations.append(time.monotonic() - task_start)
+            peak_memory = max(peak_memory, int(cgroup_text("memory.current")))
+        total_elapsed = time.monotonic() - time_start
+        cpu_end = cgroup_values("cpu.stat")
+        memory_events_end = cgroup_values("memory.events")
+        ordered = sorted(durations)
+
+        print(json.dumps({
+            "phase": args.phase,
+            "pod": os.environ["HOSTNAME"],
+            "start_utc": datetime.fromtimestamp(start_epoch, timezone.utc).isoformat(),
+            "seconds_from_planned_start": start_epoch - args.start_epoch,
+            "elapsed_sec": total_elapsed,
+            "rounds_per_task": args.rounds,
+            "completed_tasks": len(durations),
+            "checksum": checksum,
+            "tasks_per_second": len(durations) / total_elapsed,
+            "avg_task_duration_sec": statistics.mean(durations),
+            "median_task_duration_sec": statistics.median(durations),
+            "p95_task_duration_sec": ordered[math.ceil(0.95 * len(ordered)) - 1],
+            "cpu_max": cgroup_text("cpu.max"),
+            "cpu_weight": int(cgroup_text("cpu.weight")),
+            "cpu_pressure": cgroup_text("cpu.pressure"),
+            "cpu_stat_start": cpu_start,
+            "cpu_stat_end": cpu_end,
+            "cpu_stat_delta": {key: cpu_end[key] - cpu_start.get(key, 0) for key in cpu_end},
+            "memory_max": cgroup_text("memory.max"),
+            "memory_current_peak_sampled_bytes": peak_memory,
+            "memory_events_delta": {
+                key: memory_events_end[key] - memory_events_start.get(key, 0)
+                for key in memory_events_end
+            },
+        }), flush=True)
+
+
+    if __name__ == "__main__":
+        main()
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: qos-guaranteed-pod
+  labels:
+    app: qos-benchmark
+    qos: guaranteed
+    tier: database
+spec:
+  restartPolicy: Never
+  securityContext:
+    runAsNonRoot: true
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+  - name: workload
+    image: python:3.10-slim
+    command: ["sleep", "infinity"]
+    securityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop: ["ALL"]
+    volumeMounts:
+    - name: benchmark
+      mountPath: /bench
+      readOnly: true
+    resources:
+      requests:
+        cpu: "400m"
+        memory: "256Mi"
+      limits:
+        cpu: "400m"
+        memory: "256Mi"
+  volumes:
+  - name: benchmark
+    configMap:
+      name: qos-benchmark
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: qos-burstable-pod
+  labels:
+    app: qos-benchmark
+    qos: burstable
+    tier: api-gateway
+spec:
+  restartPolicy: Never
+  securityContext:
+    runAsNonRoot: true
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+  - name: workload
+    image: python:3.10-slim
+    command: ["sleep", "infinity"]
+    securityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop: ["ALL"]
+    volumeMounts:
+    - name: benchmark
+      mountPath: /bench
+      readOnly: true
+    resources:
+      requests:
+        cpu: "150m"
+        memory: "128Mi"
+      limits:
+        cpu: "600m"
+        memory: "256Mi"
+  volumes:
+  - name: benchmark
+    configMap:
+      name: qos-benchmark
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: qos-besteffort-pod
+  labels:
+    app: qos-benchmark
+    qos: besteffort
+    tier: logger
+spec:
+  restartPolicy: Never
+  securityContext:
+    runAsNonRoot: true
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+  - name: workload
+    image: python:3.10-slim
+    command: ["sleep", "infinity"]
+    securityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop: ["ALL"]
+    volumeMounts:
+    - name: benchmark
+      mountPath: /bench
+      readOnly: true
+  volumes:
+  - name: benchmark
+    configMap:
+      name: qos-benchmark

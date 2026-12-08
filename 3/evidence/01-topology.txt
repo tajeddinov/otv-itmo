@@ -1,0 +1,111 @@
+ Image otv-lab3-node:local Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 543B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 153B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/docker:28.5.2-dind
+#3 DONE 0.8s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [1/2] FROM docker.io/library/docker:28.5.2-dind@sha256:2a232a42256f70d78e3cc5d2b5d6b3276710a0de0596c145f627ecfae90282ac
+#5 resolve docker.io/library/docker:28.5.2-dind@sha256:2a232a42256f70d78e3cc5d2b5d6b3276710a0de0596c145f627ecfae90282ac 0.0s done
+#5 DONE 0.0s
+
+#6 [2/2] RUN apk add --no-cache curl iproute2 iptables ipvsadm jq nftables procps tcpdump util-linux
+#6 CACHED
+
+#7 exporting to image
+#7 exporting layers done
+#7 exporting manifest sha256:5ec75d769dccbb9f5bd1e60a6aea09c75d3845e06bcbdf952a97956ad2258970 done
+#7 exporting config sha256:79945993390c97575a898d5bd9c095d49412dcb0f099dbb2cfb69e72fef63ee3 done
+#7 exporting attestation manifest sha256:d574700cd70a8ff2afeac23ffbd46fc34e26b98e20b9868bb1220c12215c2a03 done
+#7 exporting manifest list sha256:288fec9ed24cdb35bb38d7e3a660510e79bdf59e9f0a63eecb39c99f4ffad29e done
+#7 naming to docker.io/library/otv-lab3-node:local done
+#7 unpacking to docker.io/library/otv-lab3-node:local done
+#7 DONE 0.1s
+
+#8 resolving provenance for metadata file
+#8 DONE 0.0s
+ Image otv-lab3-node:local Built 
+ Container otv-lab3-worker2-1 Running 
+ Container otv-lab3-internals-1 Running 
+ Container otv-lab3-manager1-1 Running 
+ Container otv-lab3-manager2-1 Running 
+ Container otv-lab3-manager3-1 Running 
+ Container otv-lab3-worker1-1 Running 
+ Container otv-lab3-outside-1 Recreate 
+ Container otv-lab3-outside-1 Recreated 
+ Container otv-lab3-outside-1 Starting 
+ Container otv-lab3-outside-1 Started 
+ Container otv-lab3-manager3-1 Waiting 
+ Container otv-lab3-worker1-1 Waiting 
+ Container otv-lab3-worker2-1 Waiting 
+ Container otv-lab3-internals-1 Waiting 
+ Container otv-lab3-outside-1 Waiting 
+ Container otv-lab3-manager1-1 Waiting 
+ Container otv-lab3-manager2-1 Waiting 
+ Container otv-lab3-worker1-1 Healthy 
+ Container otv-lab3-internals-1 Healthy 
+ Container otv-lab3-outside-1 Healthy 
+ Container otv-lab3-manager2-1 Healthy 
+ Container otv-lab3-manager3-1 Healthy 
+ Container otv-lab3-manager1-1 Healthy 
+ Container otv-lab3-worker2-1 Healthy 
+Loaded image: yourrepo/flask-counter:v2
+Loaded image: yourrepo/payment-stub:v1
+Loaded image: yourrepo/flask-counter:v3-broken
+Loaded image: redis:7-alpine
+Loaded image: yourrepo/flask-counter:v1
+Loaded image: yourrepo/flask-counter:v2
+Loaded image: yourrepo/payment-stub:v1
+Loaded image: yourrepo/flask-counter:v3-broken
+Loaded image: redis:7-alpine
+Loaded image: yourrepo/flask-counter:v1
+Loaded image: yourrepo/flask-counter:v2
+Loaded image: yourrepo/payment-stub:v1
+Loaded image: yourrepo/flask-counter:v3-broken
+Loaded image: redis:7-alpine
+Loaded image: yourrepo/flask-counter:v1
+Loaded image: yourrepo/flask-counter:v2
+Loaded image: yourrepo/payment-stub:v1
+Loaded image: yourrepo/flask-counter:v3-broken
+Loaded image: redis:7-alpine
+Loaded image: yourrepo/flask-counter:v1
+Loaded image: yourrepo/flask-counter:v2
+Loaded image: yourrepo/payment-stub:v1
+Loaded image: yourrepo/flask-counter:v3-broken
+Loaded image: redis:7-alpine
+Loaded image: yourrepo/flask-counter:v1
+Loaded image: yourrepo/flask-counter:v2
+Loaded image: yourrepo/payment-stub:v1
+Loaded image: yourrepo/flask-counter:v3-broken
+Loaded image: redis:7-alpine
+Loaded image: yourrepo/flask-counter:v1
+This node joined a swarm as a manager.
+This node joined a swarm as a manager.
+This node joined a swarm as a worker.
+This node joined a swarm as a worker.
+manager1
+manager2
+manager3
+worker1
+worker2
+ID                            HOSTNAME   STATUS    AVAILABILITY   MANAGER STATUS   ENGINE VERSION
+hyhgtnw29cephlur36yyj91sq *   manager1   Ready     Active         Leader           28.5.2
+bjqkv1woimdm9wjahgnaojbgo     manager2   Ready     Active         Reachable        28.5.2
+ltna9wkld3khwlk9qd6otxqy7     manager3   Ready     Active         Reachable        28.5.2
+j15gi0n2nxwzsbl0w92t010sp     worker1    Ready     Active                          28.5.2
+sh4b4g45bsm03axg58igntoz0     worker2    Ready     Active                          28.5.2
+manager1 driver=vfs engine=28.5.2 cgroup=2
+manager2 driver=vfs engine=28.5.2 cgroup=2
+manager3 driver=vfs engine=28.5.2 cgroup=2
+worker1 driver=vfs engine=28.5.2 cgroup=2
+worker2 driver=vfs engine=28.5.2 cgroup=2
+internals driver=overlay2 engine=28.5.2 cgroup=2

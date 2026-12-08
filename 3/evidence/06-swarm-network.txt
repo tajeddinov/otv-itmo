@@ -1,0 +1,280 @@
+ID                            HOSTNAME   STATUS    AVAILABILITY   MANAGER STATUS   ENGINE VERSION
+hyhgtnw29cephlur36yyj91sq *   manager1   Ready     Active         Leader           28.5.2
+bjqkv1woimdm9wjahgnaojbgo     manager2   Ready     Active         Reachable        28.5.2
+ltna9wkld3khwlk9qd6otxqy7     manager3   Ready     Active         Reachable        28.5.2
+j15gi0n2nxwzsbl0w92t010sp     worker1    Ready     Active                          28.5.2
+sh4b4g45bsm03axg58igntoz0     worker2    Ready     Active                          28.5.2
+ID             NAME                     MODE         REPLICAS   IMAGE                       PORTS
+nsocnkbugpzc   shop_frontend            replicated   3/3        yourrepo/flask-counter:v1   *:8080->5000/tcp
+9s7gjhfuuruc   shop_payment-processor   replicated   2/2        yourrepo/payment-stub:v1    
+ddt8vtq406qc   shop_redis               replicated   1/1        redis:7-alpine              
+ID             NAME                           IMAGE                       NODE       DESIRED STATE   CURRENT STATE                ERROR     PORTS
+lmn62u8disbg   shop_frontend.1                yourrepo/flask-counter:v1   manager2   Running         Running about a minute ago             
+ratd6q06wwe8    \_ shop_frontend.1            yourrepo/flask-counter:v1   manager3   Shutdown        Shutdown 47 seconds ago                
+r5gih2cb9uxk    \_ shop_frontend.1            yourrepo/flask-counter:v1   manager2   Shutdown        Shutdown 4 minutes ago                 
+k69reojmntx6   shop_frontend.2                yourrepo/flask-counter:v1   manager1   Running         Running about a minute ago             
+pntpj2xverei    \_ shop_frontend.2            yourrepo/flask-counter:v1   worker2    Shutdown        Shutdown 47 seconds ago                
+pvouboxgg1s7    \_ shop_frontend.2            yourrepo/flask-counter:v1   manager3   Shutdown        Shutdown 4 minutes ago                 
+seuxb5a4fol1   shop_frontend.3                yourrepo/flask-counter:v1   worker2    Running         Running 57 seconds ago                 
+nhqt3k7afz90    \_ shop_frontend.3            yourrepo/flask-counter:v1   worker1    Shutdown        Shutdown 44 seconds ago                
+k96yt4zj189a    \_ shop_frontend.3            yourrepo/flask-counter:v1   manager1   Shutdown        Shutdown 4 minutes ago                 
+63vpp6h745y7   shop_payment-processor.1       yourrepo/payment-stub:v1    manager1   Running         Running 50 seconds ago                 
+gsg8ys7i2o2j    \_ shop_payment-processor.1   yourrepo/payment-stub:v1    manager1   Shutdown        Shutdown 51 seconds ago                
+n430e07pl8p9   shop_payment-processor.2       yourrepo/payment-stub:v1    manager3   Running         Running 37 seconds ago                 
+y55nntw03kj4    \_ shop_payment-processor.2   yourrepo/payment-stub:v1    worker2    Shutdown        Shutdown 37 seconds ago                
+53uqimg9kuwt   shop_redis.1                   redis:7-alpine              worker1    Running         Running 5 minutes ago                  
+placement={"Constraints":["node.labels.frontend == true"],"Preferences":[{"Spread":{"SpreadDescriptor":"node.labels.zone"}}]} update={"Parallelism":2,"FailureAction":"rollback","Monitor":8000000000,"MaxFailureRatio":0,"Order":"start-first"} rollback={"Parallelism":2,"FailureAction":"pause","Monitor":8000000000,"MaxFailureRatio":0,"Order":"stop-first"} ports=[{"Protocol":"tcp","TargetPort":5000,"PublishedPort":8080,"PublishMode":"ingress"}] VIPs=[{"NetworkID":"o2xwevn060wqv97ngefe786xk","Addr":"10.45.0.7/24"},{"NetworkID":"ukxs8h2az0lulh6tj60f6padk","Addr":"10.45.1.4/24"}]
+
+--- Responses through all five published endpoints ---
+ingress on macOS port=18081 {"node":"worker2","requests":3,"task":"e85ceea347b0","version":"v1"}
+ingress on macOS port=18082 {"node":"worker2","requests":4,"task":"e85ceea347b0","version":"v1"}
+ingress on macOS port=18083 {"node":"worker2","requests":5,"task":"e85ceea347b0","version":"v1"}
+ingress on macOS port=18084 {"node":"worker2","requests":6,"task":"e85ceea347b0","version":"v1"}
+ingress on macOS port=18085 {"node":"worker2","requests":7,"task":"e85ceea347b0","version":"v1"}
+manager3 routing mesh {"node":"manager1","task":"a12653d0eaf6","version":"v1"}
+manager3 routing mesh {"node":"manager2","task":"5fbbf90a32ed","version":"v1"}
+manager3 routing mesh {"node":"worker2","task":"e85ceea347b0","version":"v1"}
+manager3 routing mesh {"node":"manager1","task":"a12653d0eaf6","version":"v1"}
+manager3 routing mesh {"node":"manager2","task":"5fbbf90a32ed","version":"v1"}
+manager3 routing mesh {"node":"worker2","task":"e85ceea347b0","version":"v1"}
+
+frontend=manager1/a12653d0eaf6 redis=worker1/61f7f888df89 redis_underlay=172.29.134.21
+name=ingress id=o2xwevn060wqv97ngefe786xk driver=overlay opts={"com.docker.network.driver.overlay.vxlanid_list":"4096"} ipam=[{"Gateway":"10.45.0.1","Subnet":"10.45.0.0/24"}] peers=[{"IP":"172.29.134.11","Name":"d73cd7c63999"},{"IP":"172.29.134.12","Name":"08a809535a33"},{"IP":"172.29.134.13","Name":"079b0f4971d1"},{"IP":"172.29.134.21","Name":"14960afbae0c"},{"IP":"172.29.134.22","Name":"a5fe765bf355"}]
+name=shop_backend id=ukxs8h2az0lulh6tj60f6padk driver=overlay opts={"com.docker.network.driver.overlay.vxlanid_list":"4097","encrypted":"true"} ipam=[{"Gateway":"10.45.1.1","Subnet":"10.45.1.0/24"}] peers=[{"IP":"172.29.134.11","Name":"d73cd7c63999"},{"IP":"172.29.134.21","Name":"14960afbae0c"},{"IP":"172.29.134.22","Name":"a5fe765bf355"},{"IP":"172.29.134.12","Name":"08a809535a33"}]
+name=shop_payments id=6j1cvelxa9ny5a72a0sioqpw9 driver=overlay opts={"com.docker.network.driver.overlay.vxlanid_list":"4098","encrypted":"true"} ipam=[{"Gateway":"10.45.2.1","Subnet":"10.45.2.0/24"}] peers=[{"IP":"172.29.134.11","Name":"d73cd7c63999"},{"IP":"172.29.134.13","Name":"079b0f4971d1"}]
+VFS task root={"Data":{"ID":"a12653d0eaf68b21d0936cc85bb5bcee22e36e850619d78630cdd80457a809dd"},"Name":"vfs"} networks={"ingress":{"IPAMConfig":{"IPv4Address":"10.45.0.14"},"Links":null,"Aliases":null,"MacAddress":"02:42:0a:2d:00:0e","DriverOpts":null,"GwPriority":0,"NetworkID":"o2xwevn060wqv97ngefe786xk","EndpointID":"0ccc4a7421c19d15d1d96496df8f4be20ea412f78c250853bb04cfcf35b96bfc","Gateway":"","IPAddress":"10.45.0.14","IPPrefixLen":24,"IPv6Gateway":"","GlobalIPv6Address":"","GlobalIPv6PrefixLen":0,"DNSNames":["shop_frontend.2.k69reojmntx6j4gqznwacg3zd","a12653d0eaf6"]},"shop_backend":{"IPAMConfig":{"IPv4Address":"10.45.1.19"},"Links":null,"Aliases":null,"MacAddress":"02:42:0a:2d:01:13","DriverOpts":null,"GwPriority":0,"NetworkID":"ukxs8h2az0lulh6tj60f6padk","EndpointID":"1ad6c4eb82936c3c0b09968806d05d1e1741b4498806dbc7cdb5fbd3bcfb5556","Gateway":"","IPAddress":"10.45.1.19","IPPrefixLen":24,"IPv6Gateway":"","GlobalIPv6Address":"","GlobalIPv6PrefixLen":0,"DNSNames":["shop_frontend.2.k69reojmntx6j4gqznwacg3zd","a12653d0eaf6"]}}
+
+--- Embedded DNS and service VIP ---
+# Generated by Docker Engine.
+# This file can be edited; Docker Engine will not make further changes once it
+# has been modified.
+
+nameserver 127.0.0.11
+options ndots:0
+
+# Based on host file: '/etc/resolv.conf' (internal resolver)
+# ExtServers: [host(127.0.0.11)]
+# Overrides: []
+# Option ndots from: host
+redis: ['10.45.1.2']
+mode=vip VIPs=[{"NetworkID":"ukxs8h2az0lulh6tj60f6padk","Addr":"10.45.1.2/24"}]
+
+--- VXLAN kernel links and XFRM without keys on manager1 ---
+/var/run/docker/netns/1-6j1cvelxa9 32: vxlan0@if32: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1424 qdisc noqueue master br0 state UNKNOWN mode DEFAULT group default \    link/ether 82:b7:95:8f:7f:e9 brd ff:ff:ff:ff:ff:ff link-netnsid 0 promiscuity 1 allmulti 1 minmtu 68 maxmtu 65535 \    vxlan id 4098 srcport 0 0 dstport 4789 ttl auto ageing 300 reserved_bits 0xf7ffffff000000ff proxy l2miss l3miss \    bridge_slave state forwarding priority 32 cost 100 hairpin off guard off root_block off fastleave off learning on flood on port_id 0x8001 port_no 0x1 designated_port 32769 designated_cost 0 designated_bridge 8000.46:81:72:54:C3:78 designated_root 8000.46:81:72:54:C3:78 hold_timer    0.00 message_age_timer    0.00 forward_delay_timer    0.00 topology_change_ack 0 config_pending 0 proxy_arp off proxy_arp_wifi off mcast_router 1 mcast_fast_leave off mcast_flood on bcast_flood on mcast_to_unicast off neigh_suppress off neigh_vlan_suppress off group_fwd_mask 0 group_fwd_mask_str 0x0 vlan_tunnel off isolated off locked off mab off addrgenmode eui64 numtxqueues 1 numrxqueues 1 gso_max_size 65536 gso_max_segs 65535 tso_max_size 65536 tso_max_segs 65535 gro_max_size 65536 gso_ipv4_max_size 65536 gro_ipv4_max_size 65536 
+/var/run/docker/netns/1-o2xwevn060 13: vxlan0@if13: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1450 qdisc noqueue master br0 state UNKNOWN mode DEFAULT group default \    link/ether 5e:dc:7f:5d:5d:55 brd ff:ff:ff:ff:ff:ff link-netnsid 0 promiscuity 1 allmulti 1 minmtu 68 maxmtu 65535 \    vxlan id 4096 srcport 0 0 dstport 4789 ttl auto ageing 300 reserved_bits 0xf7ffffff000000ff proxy l2miss l3miss \    bridge_slave state forwarding priority 32 cost 100 hairpin off guard off root_block off fastleave off learning on flood on port_id 0x8001 port_no 0x1 designated_port 32769 designated_cost 0 designated_bridge 8000.5E:DC:7F:5D:5D:55 designated_root 8000.5E:DC:7F:5D:5D:55 hold_timer    0.00 message_age_timer    0.00 forward_delay_timer    0.00 topology_change_ack 0 config_pending 0 proxy_arp off proxy_arp_wifi off mcast_router 1 mcast_fast_leave off mcast_flood on bcast_flood on mcast_to_unicast off neigh_suppress off neigh_vlan_suppress off group_fwd_mask 0 group_fwd_mask_str 0x0 vlan_tunnel off isolated off locked off mab off addrgenmode eui64 numtxqueues 1 numrxqueues 1 gso_max_size 65536 gso_max_segs 65535 tso_max_size 65536 tso_max_segs 65535 gro_max_size 65536 gso_ipv4_max_size 65536 gro_ipv4_max_size 65536 
+/var/run/docker/netns/1-ukxs8h2az0 19: vxlan0@if19: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1424 qdisc noqueue master br0 state UNKNOWN mode DEFAULT group default \    link/ether f2:28:36:79:06:cc brd ff:ff:ff:ff:ff:ff link-netnsid 0 promiscuity 1 allmulti 1 minmtu 68 maxmtu 65535 \    vxlan id 4097 srcport 0 0 dstport 4789 ttl auto ageing 300 reserved_bits 0xf7ffffff000000ff proxy l2miss l3miss \    bridge_slave state forwarding priority 32 cost 100 hairpin off guard off root_block off fastleave off learning on flood on port_id 0x8001 port_no 0x1 designated_port 32769 designated_cost 0 designated_bridge 8000.AE:57:C1:9E:84:C1 designated_root 8000.AE:57:C1:9E:84:C1 hold_timer    0.00 message_age_timer    0.00 forward_delay_timer    0.00 topology_change_ack 0 config_pending 0 proxy_arp off proxy_arp_wifi off mcast_router 1 mcast_fast_leave off mcast_flood on bcast_flood on mcast_to_unicast off neigh_suppress off neigh_vlan_suppress off group_fwd_mask 0 group_fwd_mask_str 0x0 vlan_tunnel off isolated off locked off mab off addrgenmode eui64 numtxqueues 1 numrxqueues 1 gso_max_size 65536 gso_max_segs 65535 tso_max_size 65536 tso_max_segs 65535 gro_max_size 65536 gso_ipv4_max_size 65536 gro_ipv4_max_size 65536 
+src 172.29.134.21 dst 172.29.134.11
+	proto esp spi 0x4a2a2e07 reqid 13681891 mode transport
+	replay-window 0 
+	aead rfc4106(gcm(aes)) <<Keys hidden>> 64
+	anti-replay context: seq 0x0, oseq 0x0, bitmap 0x00000000
+	sel src 0.0.0.0/0 dst 0.0.0.0/0 
+src 172.29.134.21 dst 172.29.134.11
+	proto esp spi 0x6fb11e09 reqid 13681891 mode transport
+	replay-window 0 
+	aead rfc4106(gcm(aes)) <<Keys hidden>> 64
+	anti-replay context: seq 0x0, oseq 0x0, bitmap 0x00000000
+	sel src 0.0.0.0/0 dst 0.0.0.0/0 
+src 172.29.134.11 dst 172.29.134.21
+	proto esp spi 0x92a23bae reqid 13681891 mode transport
+	replay-window 0 
+	aead rfc4106(gcm(aes)) <<Keys hidden>> 64
+	anti-replay context: seq 0x0, oseq 0x0, bitmap 0x00000000
+	sel src 0.0.0.0/0 dst 0.0.0.0/0 
+src 172.29.134.21 dst 172.29.134.11
+	proto esp spi 0x93ae026a reqid 13681891 mode transport
+	replay-window 0 
+	aead rfc4106(gcm(aes)) <<Keys hidden>> 64
+	anti-replay context: seq 0x0, oseq 0x0, bitmap 0x00000000
+	sel src 0.0.0.0/0 dst 0.0.0.0/0 
+src 172.29.134.13 dst 172.29.134.11
+	proto esp spi 0xe487355f reqid 13681891 mode transport
+	replay-window 0 
+	aead rfc4106(gcm(aes)) <<Keys hidden>> 64
+	anti-replay context: seq 0x0, oseq 0x0, bitmap 0x00000000
+	sel src 0.0.0.0/0 dst 0.0.0.0/0 
+src 172.29.134.13 dst 172.29.134.11
+	proto esp spi 0x50cce0c1 reqid 13681891 mode transport
+	replay-window 0 
+	aead rfc4106(gcm(aes)) <<Keys hidden>> 64
+	anti-replay context: seq 0x0, oseq 0x0, bitmap 0x00000000
+	sel src 0.0.0.0/0 dst 0.0.0.0/0 
+src 172.29.134.11 dst 172.29.134.13
+	proto esp spi 0x7aa215e6 reqid 13681891 mode transport
+	replay-window 0 
+	aead rfc4106(gcm(aes)) <<Keys hidden>> 64
+	lastused 2026-11-30 15:48:20
+	anti-replay context: seq 0x0, oseq 0xc, bitmap 0x00000000
+	sel src 0.0.0.0/0 dst 0.0.0.0/0 
+src 172.29.134.13 dst 172.29.134.11
+	proto esp spi 0xdd1afce2 reqid 13681891 mode transport
+	replay-window 0 
+	aead rfc4106(gcm(aes)) <<Keys hidden>> 64
+	lastused 2026-11-30 15:48:20
+	anti-replay context: seq 0x0, oseq 0x0, bitmap 0x00000000
+	sel src 0.0.0.0/0 dst 0.0.0.0/0 
+src 172.29.134.12 dst 172.29.134.11
+	proto esp spi 0x8cf0f1d4 reqid 13681891 mode transport
+	replay-window 0 
+	aead rfc4106(gcm(aes)) <<Keys hidden>> 64
+	anti-replay context: seq 0x0, oseq 0x0, bitmap 0x00000000
+	sel src 0.0.0.0/0 dst 0.0.0.0/0 
+src 172.29.134.12 dst 172.29.134.11
+	proto esp spi 0x312b5a1e reqid 13681891 mode transport
+	replay-window 0 
+	aead rfc4106(gcm(aes)) <<Keys hidden>> 64
+	anti-replay context: seq 0x0, oseq 0x0, bitmap 0x00000000
+	sel src 0.0.0.0/0 dst 0.0.0.0/0 
+src 172.29.134.11 dst 172.29.134.12
+	proto esp spi 0x7ba21779 reqid 13681891 mode transport
+	replay-window 0 
+	aead rfc4106(gcm(aes)) <<Keys hidden>> 64
+	anti-replay context: seq 0x0, oseq 0x0, bitmap 0x00000000
+	sel src 0.0.0.0/0 dst 0.0.0.0/0 
+src 172.29.134.12 dst 172.29.134.11
+	proto esp spi 0xf28a625d reqid 13681891 mode transport
+	replay-window 0 
+	aead rfc4106(gcm(aes)) <<Keys hidden>> 64
+	anti-replay context: seq 0x0, oseq 0x0, bitmap 0x00000000
+	sel src 0.0.0.0/0 dst 0.0.0.0/0 
+src 172.29.134.22 dst 172.29.134.11
+	proto esp spi 0x3e71b9be reqid 13681891 mode transport
+	replay-window 0 
+	aead rfc4106(gcm(aes)) <<Keys hidden>> 64
+	anti-replay context: seq 0x0, oseq 0x0, bitmap 0x00000000
+	sel src 0.0.0.0/0 dst 0.0.0.0/0 
+src 172.29.134.22 dst 172.29.134.11
+	proto esp spi 0x9c2afc74 reqid 13681891 mode transport
+	replay-window 0 
+	aead rfc4106(gcm(aes)) <<Keys hidden>> 64
+	anti-replay context: seq 0x0, oseq 0x0, bitmap 0x00000000
+	sel src 0.0.0.0/0 dst 0.0.0.0/0 
+src 172.29.134.11 dst 172.29.134.22
+	proto esp spi 0x91a23a1b reqid 13681891 mode transport
+	replay-window 0 
+	aead rfc4106(gcm(aes)) <<Keys hidden>> 64
+	anti-replay context: seq 0x0, oseq 0x0, bitmap 0x00000000
+	sel src 0.0.0.0/0 dst 0.0.0.0/0 
+src 172.29.134.22 dst 172.29.134.11
+	proto esp spi 0x3a01316b reqid 13681891 mode transport
+	replay-window 0 
+	aead rfc4106(gcm(aes)) <<Keys hidden>> 64
+	anti-replay context: seq 0x0, oseq 0x0, bitmap 0x00000000
+	sel src 0.0.0.0/0 dst 0.0.0.0/0 
+src 172.29.134.11/32 dst 172.29.134.21/32 proto udp dport 4789 uid 0
+	dir out action allow index 25 priority 0 ptype main share any flag  (0x00000000)
+	lifetime config:
+	  limit: soft (INF)(bytes), hard (INF)(bytes)
+	  limit: soft (INF)(packets), hard (INF)(packets)
+	  expire add: soft 0(sec), hard 0(sec)
+	  expire use: soft 0(sec), hard 0(sec)
+	lifetime current:
+	  0(bytes), 0(packets)
+	  add 2026-11-30 15:46:51 use -
+	mark 0xd0c4e3/0xffffffff 
+	tmpl src 172.29.134.11 dst 172.29.134.21
+		proto esp spi 0x92a23bae(2460105646) reqid 13681891(0x00d0c4e3) mode transport
+		level required share any 
+		enc-mask ffffffff auth-mask ffffffff comp-mask ffffffff
+src 172.29.134.11/32 dst 172.29.134.13/32 proto udp dport 4789 uid 0
+	dir out action allow index 17 priority 0 ptype main share any flag  (0x00000000)
+	lifetime config:
+	  limit: soft (INF)(bytes), hard (INF)(bytes)
+	  limit: soft (INF)(packets), hard (INF)(packets)
+	  expire add: soft 0(sec), hard 0(sec)
+	  expire use: soft 0(sec), hard 0(sec)
+	lifetime current:
+	  0(bytes), 0(packets)
+	  add 2026-11-30 15:46:51 use 2026-11-30 15:48:20
+	mark 0xd0c4e3/0xffffffff 
+	tmpl src 172.29.134.11 dst 172.29.134.13
+		proto esp spi 0x7aa215e6(2057442790) reqid 13681891(0x00d0c4e3) mode transport
+		level required share any 
+		enc-mask ffffffff auth-mask ffffffff comp-mask ffffffff
+src 172.29.134.11/32 dst 172.29.134.12/32 proto udp dport 4789 uid 0
+	dir out action allow index 9 priority 0 ptype main share any flag  (0x00000000)
+	lifetime config:
+	  limit: soft (INF)(bytes), hard (INF)(bytes)
+	  limit: soft (INF)(packets), hard (INF)(packets)
+	  expire add: soft 0(sec), hard 0(sec)
+	  expire use: soft 0(sec), hard 0(sec)
+	lifetime current:
+	  0(bytes), 0(packets)
+	  add 2026-11-30 15:46:51 use -
+	mark 0xd0c4e3/0xffffffff 
+	tmpl src 172.29.134.11 dst 172.29.134.12
+		proto esp spi 0x7ba21779(2074220409) reqid 13681891(0x00d0c4e3) mode transport
+		level required share any 
+		enc-mask ffffffff auth-mask ffffffff comp-mask ffffffff
+src 172.29.134.11/32 dst 172.29.134.22/32 proto udp dport 4789 uid 0
+	dir out action allow index 1 priority 0 ptype main share any flag  (0x00000000)
+	lifetime config:
+	  limit: soft (INF)(bytes), hard (INF)(bytes)
+	  limit: soft (INF)(packets), hard (INF)(packets)
+	  expire add: soft 0(sec), hard 0(sec)
+	  expire use: soft 0(sec), hard 0(sec)
+	lifetime current:
+	  0(bytes), 0(packets)
+	  add 2026-11-30 15:46:51 use -
+	mark 0xd0c4e3/0xffffffff 
+	tmpl src 172.29.134.11 dst 172.29.134.22
+		proto esp spi 0x91a23a1b(2443328027) reqid 13681891(0x00d0c4e3) mode transport
+		level required share any 
+		enc-mask ffffffff auth-mask ffffffff comp-mask ffffffff
+
+--- Ingress DNAT and IPVS on manager3 (no frontend task) ---
+-N DOCKER-INGRESS
+-A DOCKER-INGRESS -p tcp -m tcp --dport 8080 -j DNAT --to-destination 172.18.0.2:8080
+-A DOCKER-INGRESS -j RETURN
+IP Virtual Server version 1.2.1 (size=4096)
+Prot LocalAddress:Port Scheduler Flags
+  -> RemoteAddress:Port           Forward Weight ActiveConn InActConn
+FWM  257 rr
+  -> 10.45.0.14:0                 Masq    1      0          2         
+  -> 10.45.0.15:0                 Masq    1      0          2         
+  -> 10.45.0.16:0                 Masq    1      0          3         
+{"node":"manager1","task":"a12653d0eaf6","version":"v1"}
+{"node":"manager2","task":"5fbbf90a32ed","version":"v1"}
+{"node":"worker2","task":"e85ceea347b0","version":"v1"}
+
+--- Underlay capture of cross-node routing mesh ---
+tcpdump: listening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+15:52:14.084848 IP (tos 0x0, ttl 64, id 11600, offset 0, flags [none], proto UDP (17), length 110)
+    172.29.134.13.40231 > 172.29.134.11.4789: [bad udp cksum 0xd6a3 -> 0x82dd!] VXLAN, flags [I] (0x08), vni 4096
+IP (tos 0x0, ttl 62, id 32808, offset 0, flags [DF], proto TCP (6), length 60)
+    10.45.0.4.58058 > 10.45.0.14.8080: Flags [S], cksum 0x149a (incorrect -> 0xc0d3), seq 1736352564, win 64240, options [mss 1460,sackOK,TS val 273504882 ecr 0,nop,wscale 10], length 0
+15:52:14.085090 IP (tos 0x0, ttl 64, id 9394, offset 0, flags [none], proto UDP (17), length 110)
+    172.29.134.11.53116 > 172.29.134.13.4789: [bad udp cksum 0xa44e -> 0xb88b!] VXLAN, flags [I] (0x08), vni 4096
+IP (tos 0x0, ttl 64, id 0, offset 0, flags [DF], proto TCP (6), length 60)
+    10.45.0.14.8080 > 10.45.0.4.58058: Flags [S.], cksum 0x149a (incorrect -> 0x28d7), seq 94541975, ack 1736352565, win 64308, options [mss 1410,sackOK,TS val 3094233393 ecr 273504882,nop,wscale 10], length 0
+15:52:14.085206 IP (tos 0x0, ttl 64, id 11601, offset 0, flags [none], proto UDP (17), length 102)
+    172.29.134.13.40231 > 172.29.134.11.4789: [bad udp cksum 0xd6ab -> 0x1483!] VXLAN, flags [I] (0x08), vni 4096
+IP (tos 0x0, ttl 62, id 32809, offset 0, flags [DF], proto TCP (6), length 52)
+    10.45.0.4.58058 > 10.45.0.14.8080: Flags [.], cksum 0x1492 (incorrect -> 0x5269), seq 1, ack 1, win 63, options [nop,nop,TS val 273504883 ecr 3094233393], length 0
+15:52:14.085508 IP (tos 0x0, ttl 64, id 11602, offset 0, flags [none], proto UDP (17), length 186)
+    172.29.134.13.40231 > 172.29.134.11.4789: [bad udp cksum 0xd657 -> 0x2513!] VXLAN, flags [I] (0x08), vni 4096
+IP (tos 0x0, ttl 62, id 32810, offset 0, flags [DF], proto TCP (6), length 136)
+    10.45.0.4.58058 > 10.45.0.14.8080: Flags [P.], cksum 0x14e6 (incorrect -> 0x63a1), seq 1:85, ack 1, win 63, options [nop,nop,TS val 273504883 ecr 3094233393], length 84: HTTP, length: 84
+	GET /health HTTP/1.1
+	Host: 127.0.0.1:18083
+	User-Agent: curl/8.7.1
+	Accept: */*
+	
+4 packets captured
+36 packets received by filter
+0 packets dropped by kernel
+Redis PING: True counter: 8
+
+--- Underlay capture of encrypted Redis traffic ---
+tcpdump: listening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+15:52:15.461135 IP (tos 0x0, ttl 64, id 22467, offset 0, flags [none], proto ESP (50), length 136)
+    172.29.134.11 > 172.29.134.21: ESP(spi=0x92a23bae,seq=0x1), length 116
+15:52:15.461300 IP (tos 0x0, ttl 64, id 38808, offset 0, flags [none], proto ESP (50), length 136)
+    172.29.134.21 > 172.29.134.11: ESP(spi=0x93ae026a,seq=0x1), length 116
+15:52:15.461383 IP (tos 0x0, ttl 64, id 22468, offset 0, flags [none], proto ESP (50), length 128)
+    172.29.134.11 > 172.29.134.21: ESP(spi=0x92a23bae,seq=0x2), length 108
+15:52:15.461496 IP (tos 0x0, ttl 64, id 22469, offset 0, flags [none], proto ESP (50), length 188)
+    172.29.134.11 > 172.29.134.21: ESP(spi=0x92a23bae,seq=0x3), length 168
+4 packets captured
+18 packets received by filter
+0 packets dropped by kernel

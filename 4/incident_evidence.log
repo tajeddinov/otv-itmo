@@ -1,0 +1,688 @@
+Лабораторная №4 · ИСУ 409659 · Вариант А
+$ kubectl version
+Client Version: v1.36.1
+Kustomize Version: v5.8.1
+Server Version: v1.36.6+k3s1
+
+=== ИСХОДНЫЙ МАНИФЕСТ · АВАРИЯ ===
+2026-11-30T17:31:07.563+00:00 Сценарий broken, окно наблюдения=145s
+2026-11-30T17:31:07.563+00:00 $ kubectl get pods,svc,endpointslices -o wide
+NAME                              READY   STATUS    RESTARTS   AGE    IP          NODE                             NOMINATED NODE   READINESS GATES
+pod/db-service-566c4d94dd-cxvlq   1/1     Running   0          38s    10.42.0.7   k3d-otv-probes-409659-server-0   <none>           <none>
+pod/probe-client                  1/1     Running   0          105s   10.42.0.6   k3d-otv-probes-409659-server-0   <none>           <none>
+pod/web-app-78f59fd6b8-h9hml      1/1     Running   0          105s   10.42.0.5   k3d-otv-probes-409659-server-0   <none>           <none>
+pod/web-app-78f59fd6b8-hpsm9      1/1     Running   0          105s   10.42.0.4   k3d-otv-probes-409659-server-0   <none>           <none>
+
+NAME                 TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE    SELECTOR
+service/db-service   ClusterIP   10.43.98.154    <none>        80/TCP     105s   app=db
+service/web-app      ClusterIP   10.43.229.218   <none>        8080/TCP   105s   app=probe-demo
+
+NAME                                              ADDRESSTYPE   PORTS   ENDPOINTS             AGE
+endpointslice.discovery.k8s.io/db-service-5m47d   IPv4          80      10.42.0.7             105s
+endpointslice.discovery.k8s.io/web-app-r6mqs      IPv4          8080    10.42.0.5,10.42.0.4   105s
+2026-11-30T17:31:07.599+00:00 $ kubectl exec pod/probe-client -- wget -q -S -T 2 -O /dev/null http://db-service:80/
+  HTTP/1.1 200 OK
+  Server: nginx/1.31.10
+  Date: Mon, 30 Nov 2026 17:31:07 GMT
+  Content-Type: text/html
+  Content-Length: 896
+  Last-Modified: Thu, 19 Nov 2026 19:39:05 GMT
+  Connection: close
+  ETag: "6aff5059-380"
+  Accept-Ranges: bytes
+2026-11-30T17:31:07.666+00:00 Инъекция: $ kubectl scale deploy/db-service --replicas=0
+deployment.apps/db-service scaled
+2026-11-30T17:31:07.700+00:00 Injection timestamp: 2026-11-30T17:31:07.666+00:00
+2026-11-30T17:31:07.738+00:00 t=0.072s {"web": {"web-app-78f59fd6b8-h9hml": {"pod_uid": "7b8e63e5-9135-4f49-a0d9-23d2d13cf368", "ready": true, "restarts": 0, "state": "running", "reason": null, "running_since": "2026-11-30T17:29:27Z", "previous": {}}, "web-app-78f59fd6b8-hpsm9": {"pod_uid": "c6c99b91-3565-4e0d-bc59-e435e5c6f72f", "ready": true, "restarts": 0, "state": "running", "reason": null, "running_since": "2026-11-30T17:29:27Z", "previous": {}}}, "endpoint_ready": {"db-service": [], "web-app": ["web-app-78f59fd6b8-h9hml", "web-app-78f59fd6b8-hpsm9"]}, "endpoints": {"db-service": {"db-service-566c4d94dd-cxvlq": {"ready": false, "serving": true, "terminating": true}}, "web-app": {"web-app-78f59fd6b8-h9hml": {"ready": true, "serving": true, "terminating": false}, "web-app-78f59fd6b8-hpsm9": {"ready": true, "serving": true, "terminating": false}}}}
+2026-11-30T17:31:08.813+00:00 t=1.147s {"web": {"web-app-78f59fd6b8-h9hml": {"pod_uid": "7b8e63e5-9135-4f49-a0d9-23d2d13cf368", "ready": true, "restarts": 0, "state": "running", "reason": null, "running_since": "2026-11-30T17:29:27Z", "previous": {}}, "web-app-78f59fd6b8-hpsm9": {"pod_uid": "c6c99b91-3565-4e0d-bc59-e435e5c6f72f", "ready": true, "restarts": 0, "state": "running", "reason": null, "running_since": "2026-11-30T17:29:27Z", "previous": {}}}, "endpoint_ready": {"db-service": [], "web-app": ["web-app-78f59fd6b8-h9hml", "web-app-78f59fd6b8-hpsm9"]}, "endpoints": {"db-service": {}, "web-app": {"web-app-78f59fd6b8-h9hml": {"ready": true, "serving": true, "terminating": false}, "web-app-78f59fd6b8-hpsm9": {"ready": true, "serving": true, "terminating": false}}}}
+2026-11-30T17:31:48.619+00:00 t=40.953s {"web": {"web-app-78f59fd6b8-h9hml": {"pod_uid": "7b8e63e5-9135-4f49-a0d9-23d2d13cf368", "ready": true, "restarts": 1, "state": "running", "reason": null, "running_since": "2026-11-30T17:31:47Z", "previous": {"containerID": "containerd://1d84dfde76522d60b561fa7bcdc2172c73407da210c054dde4a8629ee4e13458", "exitCode": 137, "finishedAt": "2026-11-30T17:31:47Z", "reason": "Error", "startedAt": "2026-11-30T17:29:27Z"}}, "web-app-78f59fd6b8-hpsm9": {"pod_uid": "c6c99b91-3565-4e0d-bc59-e435e5c6f72f", "ready": true, "restarts": 1, "state": "running", "reason": null, "running_since": "2026-11-30T17:31:47Z", "previous": {"containerID": "containerd://1442a55058854ebcff4e2451663916337f1166830e055647e0f6224f59fe2748", "exitCode": 137, "finishedAt": "2026-11-30T17:31:47Z", "reason": "Error", "startedAt": "2026-11-30T17:29:27Z"}}}, "endpoint_ready": {"db-service": [], "web-app": ["web-app-78f59fd6b8-h9hml", "web-app-78f59fd6b8-hpsm9"]}, "endpoints": {"db-service": {}, "web-app": {"web-app-78f59fd6b8-h9hml": {"ready": true, "serving": true, "terminating": false}, "web-app-78f59fd6b8-hpsm9": {"ready": true, "serving": true, "terminating": false}}}}
+2026-11-30T17:32:28.365+00:00 t=80.696s {"web": {"web-app-78f59fd6b8-h9hml": {"pod_uid": "7b8e63e5-9135-4f49-a0d9-23d2d13cf368", "ready": true, "restarts": 2, "state": "running", "reason": null, "running_since": "2026-11-30T17:32:27Z", "previous": {"containerID": "containerd://1b3a3a53ad9f142b5b30d191fd3ddfba2dba68ed9300623ac52e5abad22cc0e6", "exitCode": 137, "finishedAt": "2026-11-30T17:32:27Z", "reason": "Error", "startedAt": "2026-11-30T17:31:47Z"}}, "web-app-78f59fd6b8-hpsm9": {"pod_uid": "c6c99b91-3565-4e0d-bc59-e435e5c6f72f", "ready": true, "restarts": 2, "state": "running", "reason": null, "running_since": "2026-11-30T17:32:27Z", "previous": {"containerID": "containerd://8379027d5cf21d5b565aa39d906e5420815012d1d6e408001ec2f88c6eb63213", "exitCode": 137, "finishedAt": "2026-11-30T17:32:27Z", "reason": "Error", "startedAt": "2026-11-30T17:31:47Z"}}}, "endpoint_ready": {"db-service": [], "web-app": ["web-app-78f59fd6b8-h9hml", "web-app-78f59fd6b8-hpsm9"]}, "endpoints": {"db-service": {}, "web-app": {"web-app-78f59fd6b8-h9hml": {"ready": true, "serving": true, "terminating": false}, "web-app-78f59fd6b8-hpsm9": {"ready": true, "serving": true, "terminating": false}}}}
+2026-11-30T17:33:08.086+00:00 t=120.414s {"web": {"web-app-78f59fd6b8-h9hml": {"pod_uid": "7b8e63e5-9135-4f49-a0d9-23d2d13cf368", "ready": true, "restarts": 3, "state": "running", "reason": null, "running_since": "2026-11-30T17:33:07Z", "previous": {"containerID": "containerd://7a8dc599b11dad03f61c9adc3ffcc0e5cd9974cf2b21807f41bac6f0e2d82059", "exitCode": 137, "finishedAt": "2026-11-30T17:33:07Z", "reason": "Error", "startedAt": "2026-11-30T17:32:27Z"}}, "web-app-78f59fd6b8-hpsm9": {"pod_uid": "c6c99b91-3565-4e0d-bc59-e435e5c6f72f", "ready": true, "restarts": 3, "state": "running", "reason": null, "running_since": "2026-11-30T17:33:07Z", "previous": {"containerID": "containerd://ccda504a9bd1eafefefac48113150e0432401bab1939873016178846d008ce00", "exitCode": 137, "finishedAt": "2026-11-30T17:33:07Z", "reason": "Error", "startedAt": "2026-11-30T17:32:27Z"}}}, "endpoint_ready": {"db-service": [], "web-app": ["web-app-78f59fd6b8-h9hml", "web-app-78f59fd6b8-hpsm9"]}, "endpoints": {"db-service": {}, "web-app": {"web-app-78f59fd6b8-h9hml": {"ready": true, "serving": true, "terminating": false}, "web-app-78f59fd6b8-hpsm9": {"ready": true, "serving": true, "terminating": false}}}}
+2026-11-30T17:33:32.795+00:00 Итог под отключённой БД t=145.123s {"web": {"web-app-78f59fd6b8-h9hml": {"pod_uid": "7b8e63e5-9135-4f49-a0d9-23d2d13cf368", "ready": true, "restarts": 3, "state": "running", "reason": null, "running_since": "2026-11-30T17:33:07Z", "previous": {"containerID": "containerd://7a8dc599b11dad03f61c9adc3ffcc0e5cd9974cf2b21807f41bac6f0e2d82059", "exitCode": 137, "finishedAt": "2026-11-30T17:33:07Z", "reason": "Error", "startedAt": "2026-11-30T17:32:27Z"}}, "web-app-78f59fd6b8-hpsm9": {"pod_uid": "c6c99b91-3565-4e0d-bc59-e435e5c6f72f", "ready": true, "restarts": 3, "state": "running", "reason": null, "running_since": "2026-11-30T17:33:07Z", "previous": {"containerID": "containerd://ccda504a9bd1eafefefac48113150e0432401bab1939873016178846d008ce00", "exitCode": 137, "finishedAt": "2026-11-30T17:33:07Z", "reason": "Error", "startedAt": "2026-11-30T17:32:27Z"}}}, "endpoint_ready": {"db-service": [], "web-app": ["web-app-78f59fd6b8-h9hml", "web-app-78f59fd6b8-hpsm9"]}, "endpoints": {"db-service": {}, "web-app": {"web-app-78f59fd6b8-h9hml": {"ready": true, "serving": true, "terminating": false}, "web-app-78f59fd6b8-hpsm9": {"ready": true, "serving": true, "terminating": false}}}}
+2026-11-30T17:33:32.795+00:00 $ kubectl get events --sort-by=.lastTimestamp
+LAST SEEN   TYPE      REASON              OBJECT                             MESSAGE
+4m10s       Normal    Scheduled           pod/db-service-566c4d94dd-pgjn2    Successfully assigned probe-lab/db-service-566c4d94dd-pgjn2 to k3d-otv-probes-409659-server-0
+3m3s        Normal    Scheduled           pod/db-service-566c4d94dd-cxvlq    Successfully assigned probe-lab/db-service-566c4d94dd-cxvlq to k3d-otv-probes-409659-server-0
+4m10s       Normal    Scheduled           pod/web-app-78f59fd6b8-h9hml       Successfully assigned probe-lab/web-app-78f59fd6b8-h9hml to k3d-otv-probes-409659-server-0
+4m10s       Normal    Scheduled           pod/probe-client                   Successfully assigned probe-lab/probe-client to k3d-otv-probes-409659-server-0
+4m10s       Normal    Scheduled           pod/web-app-78f59fd6b8-hpsm9       Successfully assigned probe-lab/web-app-78f59fd6b8-hpsm9 to k3d-otv-probes-409659-server-0
+4m10s       Normal    SuccessfulCreate    replicaset/web-app-78f59fd6b8      Created pod: web-app-78f59fd6b8-hpsm9
+4m10s       Normal    Pulling             pod/db-service-566c4d94dd-pgjn2    Pulling image "nginx:alpine"
+4m10s       Normal    Pulling             pod/web-app-78f59fd6b8-hpsm9       Pulling image "busybox:1.36"
+4m10s       Normal    Pulling             pod/web-app-78f59fd6b8-h9hml       Pulling image "busybox:1.36"
+4m10s       Normal    SuccessfulCreate    replicaset/web-app-78f59fd6b8      Created pod: web-app-78f59fd6b8-h9hml
+4m10s       Normal    ScalingReplicaSet   deployment/web-app                 Scaled up replica set web-app-78f59fd6b8 from 0 to 2
+4m10s       Normal    SuccessfulCreate    replicaset/db-service-566c4d94dd   Created pod: db-service-566c4d94dd-pgjn2
+4m10s       Normal    Pulling             pod/probe-client                   Pulling image "busybox:1.36"
+4m5s        Normal    Created             pod/probe-client                   Container created
+4m5s        Normal    Started             pod/probe-client                   Container started
+4m5s        Normal    Pulled              pod/web-app-78f59fd6b8-hpsm9       Successfully pulled image "busybox:1.36" in 4.969s (4.969s including waiting). Image size: 1906887 bytes.
+4m5s        Normal    Pulled              pod/web-app-78f59fd6b8-h9hml       Successfully pulled image "busybox:1.36" in 4.969s (4.969s including waiting). Image size: 1906887 bytes.
+4m5s        Normal    Pulled              pod/probe-client                   Successfully pulled image "busybox:1.36" in 4.915s (4.915s including waiting). Image size: 1906887 bytes.
+4m3s        Normal    Pulled              pod/db-service-566c4d94dd-pgjn2    Successfully pulled image "nginx:alpine" in 7.17s (7.17s including waiting). Image size: 29069312 bytes.
+4m3s        Normal    Created             pod/db-service-566c4d94dd-pgjn2    Container created
+4m3s        Normal    Started             pod/db-service-566c4d94dd-pgjn2    Container started
+3m4s        Normal    Killing             pod/db-service-566c4d94dd-pgjn2    Stopping container db
+3m4s        Normal    SuccessfulDelete    replicaset/db-service-566c4d94dd   Deleted pod: db-service-566c4d94dd-pgjn2
+3m3s        Normal    SuccessfulCreate    replicaset/db-service-566c4d94dd   Created pod: db-service-566c4d94dd-cxvlq
+3m3s        Normal    ScalingReplicaSet   deployment/db-service              Scaled up replica set db-service-566c4d94dd from 0 to 1
+3m2s        Normal    Pulled              pod/db-service-566c4d94dd-cxvlq    Container image "nginx:alpine" already present on machine and can be accessed by the pod
+3m2s        Normal    Created             pod/db-service-566c4d94dd-cxvlq    Container created
+3m2s        Normal    Started             pod/db-service-566c4d94dd-cxvlq    Container started
+2m25s       Normal    Killing             pod/db-service-566c4d94dd-cxvlq    Stopping container db
+2m25s       Normal    SuccessfulDelete    replicaset/db-service-566c4d94dd   Deleted pod: db-service-566c4d94dd-cxvlq
+2m25s       Normal    ScalingReplicaSet   deployment/db-service              Scaled down replica set db-service-566c4d94dd from 1 to 0
+25s         Normal    Started             pod/web-app-78f59fd6b8-h9hml       Container started
+25s         Normal    Pulled              pod/web-app-78f59fd6b8-h9hml       Container image "busybox:1.36" already present on machine and can be accessed by the pod
+25s         Normal    Created             pod/web-app-78f59fd6b8-hpsm9       Container created
+25s         Normal    Started             pod/web-app-78f59fd6b8-hpsm9       Container started
+25s         Normal    Pulled              pod/web-app-78f59fd6b8-hpsm9       Container image "busybox:1.36" already present on machine and can be accessed by the pod
+25s         Normal    Created             pod/web-app-78f59fd6b8-h9hml       Container created
+15s         Warning   Unhealthy           pod/web-app-78f59fd6b8-hpsm9       Liveness probe failed: wget: error getting response
+15s         Normal    Killing             pod/web-app-78f59fd6b8-hpsm9       Container app failed liveness probe, will be restarted
+15s         Normal    Killing             pod/web-app-78f59fd6b8-h9hml       Container app failed liveness probe, will be restarted
+15s         Warning   Unhealthy           pod/web-app-78f59fd6b8-h9hml       Liveness probe failed: wget: error getting response
+2026-11-30T17:33:32.844+00:00 $ kubectl get events --sort-by=.lastTimestamp -o custom-columns=FIRST:.firstTimestamp,LAST:.lastTimestamp,COUNT:.count,OBJECT:.involvedObject.name,REASON:.reason,MESSAGE:.message
+FIRST                  LAST                   COUNT    OBJECT                        REASON              MESSAGE
+<nil>                  <nil>                  <none>   db-service-566c4d94dd-pgjn2   Scheduled           Successfully assigned probe-lab/db-service-566c4d94dd-pgjn2 to k3d-otv-probes-409659-server-0
+<nil>                  <nil>                  <none>   db-service-566c4d94dd-cxvlq   Scheduled           Successfully assigned probe-lab/db-service-566c4d94dd-cxvlq to k3d-otv-probes-409659-server-0
+<nil>                  <nil>                  <none>   web-app-78f59fd6b8-h9hml      Scheduled           Successfully assigned probe-lab/web-app-78f59fd6b8-h9hml to k3d-otv-probes-409659-server-0
+<nil>                  <nil>                  <none>   probe-client                  Scheduled           Successfully assigned probe-lab/probe-client to k3d-otv-probes-409659-server-0
+<nil>                  <nil>                  <none>   web-app-78f59fd6b8-hpsm9      Scheduled           Successfully assigned probe-lab/web-app-78f59fd6b8-hpsm9 to k3d-otv-probes-409659-server-0
+2026-11-30T17:29:22Z   2026-11-30T17:29:22Z   1        web-app-78f59fd6b8            SuccessfulCreate    Created pod: web-app-78f59fd6b8-hpsm9
+2026-11-30T17:29:22Z   2026-11-30T17:29:22Z   1        db-service-566c4d94dd-pgjn2   Pulling             Pulling image "nginx:alpine"
+2026-11-30T17:29:22Z   2026-11-30T17:29:22Z   1        web-app-78f59fd6b8-hpsm9      Pulling             Pulling image "busybox:1.36"
+2026-11-30T17:29:22Z   2026-11-30T17:29:22Z   1        web-app-78f59fd6b8-h9hml      Pulling             Pulling image "busybox:1.36"
+2026-11-30T17:29:22Z   2026-11-30T17:29:22Z   1        web-app-78f59fd6b8            SuccessfulCreate    Created pod: web-app-78f59fd6b8-h9hml
+2026-11-30T17:29:22Z   2026-11-30T17:29:22Z   1        web-app                       ScalingReplicaSet   Scaled up replica set web-app-78f59fd6b8 from 0 to 2
+2026-11-30T17:29:22Z   2026-11-30T17:29:22Z   1        db-service-566c4d94dd         SuccessfulCreate    Created pod: db-service-566c4d94dd-pgjn2
+2026-11-30T17:29:22Z   2026-11-30T17:29:22Z   1        probe-client                  Pulling             Pulling image "busybox:1.36"
+2026-11-30T17:29:27Z   2026-11-30T17:29:27Z   1        probe-client                  Created             Container created
+2026-11-30T17:29:27Z   2026-11-30T17:29:27Z   1        probe-client                  Started             Container started
+2026-11-30T17:29:27Z   2026-11-30T17:29:27Z   1        web-app-78f59fd6b8-hpsm9      Pulled              Successfully pulled image "busybox:1.36" in 4.969s (4.969s including waiting). Image size: 1906887 bytes.
+2026-11-30T17:29:27Z   2026-11-30T17:29:27Z   1        web-app-78f59fd6b8-h9hml      Pulled              Successfully pulled image "busybox:1.36" in 4.969s (4.969s including waiting). Image size: 1906887 bytes.
+2026-11-30T17:29:27Z   2026-11-30T17:29:27Z   1        probe-client                  Pulled              Successfully pulled image "busybox:1.36" in 4.915s (4.915s including waiting). Image size: 1906887 bytes.
+2026-11-30T17:29:29Z   2026-11-30T17:29:29Z   1        db-service-566c4d94dd-pgjn2   Pulled              Successfully pulled image "nginx:alpine" in 7.17s (7.17s including waiting). Image size: 29069312 bytes.
+2026-11-30T17:29:29Z   2026-11-30T17:29:29Z   1        db-service-566c4d94dd-pgjn2   Created             Container created
+2026-11-30T17:29:29Z   2026-11-30T17:29:29Z   1        db-service-566c4d94dd-pgjn2   Started             Container started
+2026-11-30T17:30:28Z   2026-11-30T17:30:28Z   1        db-service-566c4d94dd-pgjn2   Killing             Stopping container db
+2026-11-30T17:30:28Z   2026-11-30T17:30:28Z   1        db-service-566c4d94dd         SuccessfulDelete    Deleted pod: db-service-566c4d94dd-pgjn2
+2026-11-30T17:30:29Z   2026-11-30T17:30:29Z   1        db-service-566c4d94dd         SuccessfulCreate    Created pod: db-service-566c4d94dd-cxvlq
+2026-11-30T17:29:22Z   2026-11-30T17:30:29Z   2        db-service                    ScalingReplicaSet   Scaled up replica set db-service-566c4d94dd from 0 to 1
+2026-11-30T17:30:30Z   2026-11-30T17:30:30Z   1        db-service-566c4d94dd-cxvlq   Pulled              Container image "nginx:alpine" already present on machine and can be accessed by the pod
+2026-11-30T17:30:30Z   2026-11-30T17:30:30Z   1        db-service-566c4d94dd-cxvlq   Created             Container created
+2026-11-30T17:30:30Z   2026-11-30T17:30:30Z   1        db-service-566c4d94dd-cxvlq   Started             Container started
+2026-11-30T17:31:07Z   2026-11-30T17:31:07Z   1        db-service-566c4d94dd-cxvlq   Killing             Stopping container db
+2026-11-30T17:31:07Z   2026-11-30T17:31:07Z   1        db-service-566c4d94dd         SuccessfulDelete    Deleted pod: db-service-566c4d94dd-cxvlq
+2026-11-30T17:30:28Z   2026-11-30T17:31:07Z   2        db-service                    ScalingReplicaSet   Scaled down replica set db-service-566c4d94dd from 1 to 0
+2026-11-30T17:29:27Z   2026-11-30T17:33:07Z   4        web-app-78f59fd6b8-h9hml      Started             Container started
+2026-11-30T17:31:47Z   2026-11-30T17:33:07Z   3        web-app-78f59fd6b8-h9hml      Pulled              Container image "busybox:1.36" already present on machine and can be accessed by the pod
+2026-11-30T17:29:27Z   2026-11-30T17:33:07Z   4        web-app-78f59fd6b8-hpsm9      Created             Container created
+2026-11-30T17:29:27Z   2026-11-30T17:33:07Z   4        web-app-78f59fd6b8-hpsm9      Started             Container started
+2026-11-30T17:31:47Z   2026-11-30T17:33:07Z   3        web-app-78f59fd6b8-hpsm9      Pulled              Container image "busybox:1.36" already present on machine and can be accessed by the pod
+2026-11-30T17:29:27Z   2026-11-30T17:33:07Z   4        web-app-78f59fd6b8-h9hml      Created             Container created
+2026-11-30T17:31:12Z   2026-11-30T17:33:17Z   8        web-app-78f59fd6b8-hpsm9      Unhealthy           Liveness probe failed: wget: error getting response
+
+2026-11-30T17:31:17Z   2026-11-30T17:33:17Z   4        web-app-78f59fd6b8-hpsm9      Killing             Container app failed liveness probe, will be restarted
+2026-11-30T17:31:17Z   2026-11-30T17:33:17Z   4        web-app-78f59fd6b8-h9hml      Killing             Container app failed liveness probe, will be restarted
+2026-11-30T17:31:12Z   2026-11-30T17:33:17Z   8        web-app-78f59fd6b8-h9hml      Unhealthy           Liveness probe failed: wget: error getting response
+2026-11-30T17:33:32.905+00:00 $ kubectl describe pods -l app=probe-demo
+Name:             web-app-78f59fd6b8-h9hml
+Namespace:        probe-lab
+Priority:         0
+Service Account:  default
+Node:             k3d-otv-probes-409659-server-0/172.21.0.3
+Start Time:       Mon, 30 Nov 2026 20:29:22 +0300
+Labels:           app=probe-demo
+                  pod-template-hash=78f59fd6b8
+Annotations:      <none>
+Status:           Running
+IP:               10.42.0.5
+IPs:
+  IP:           10.42.0.5
+Controlled By:  ReplicaSet/web-app-78f59fd6b8
+Containers:
+  app:
+    Container ID:  containerd://24ede1011e38046828b7cef589ca91a1c6ad03e8cb0ed61075df559104e08916
+    Image:         busybox:1.36
+    Image ID:      docker.io/library/busybox@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662
+    Port:          <none>
+    Host Port:     <none>
+    Command:
+      sh
+      -c
+      while true; do echo 'App is running'; sleep 5; done
+    State:          Running
+      Started:      Mon, 30 Nov 2026 20:33:07 +0300
+    Last State:     Terminated
+      Reason:       Error
+      Exit Code:    137
+      Started:      Mon, 30 Nov 2026 20:32:27 +0300
+      Finished:     Mon, 30 Nov 2026 20:33:07 +0300
+    Ready:          True
+    Restart Count:  3
+    Liveness:       exec [wget -qO- --timeout=2 http://db-service:80] delay=5s timeout=1s period=5s #success=1 #failure=2
+    Environment:    <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-82v9q (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-82v9q:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+
+
+Name:             web-app-78f59fd6b8-hpsm9
+Namespace:        probe-lab
+Priority:         0
+Service Account:  default
+Node:             k3d-otv-probes-409659-server-0/172.21.0.3
+Start Time:       Mon, 30 Nov 2026 20:29:22 +0300
+Labels:           app=probe-demo
+                  pod-template-hash=78f59fd6b8
+Annotations:      <none>
+Status:           Running
+IP:               10.42.0.4
+IPs:
+  IP:           10.42.0.4
+Controlled By:  ReplicaSet/web-app-78f59fd6b8
+Containers:
+  app:
+    Container ID:  containerd://0c74c121a15ccafca5c7fc4ae4c6cd55ac0e59255a9908fe5b964bd6b6b88005
+    Image:         busybox:1.36
+    Image ID:      docker.io/library/busybox@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662
+    Port:          <none>
+    Host Port:     <none>
+    Command:
+      sh
+      -c
+      while true; do echo 'App is running'; sleep 5; done
+    State:          Running
+      Started:      Mon, 30 Nov 2026 20:33:07 +0300
+    Last State:     Terminated
+      Reason:       Error
+      Exit Code:    137
+      Started:      Mon, 30 Nov 2026 20:32:27 +0300
+      Finished:     Mon, 30 Nov 2026 20:33:07 +0300
+    Ready:          True
+    Restart Count:  3
+    Liveness:       exec [wget -qO- --timeout=2 http://db-service:80] delay=5s timeout=1s period=5s #success=1 #failure=2
+    Environment:    <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-r487z (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-r487z:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+2026-11-30T17:33:32.947+00:00 $ kubectl logs web-app-78f59fd6b8-h9hml --previous --timestamps --tail=7
+2026-11-30T17:32:32.718271924Z App is running
+2026-11-30T17:32:37.719589760Z App is running
+2026-11-30T17:32:42.720562679Z App is running
+2026-11-30T17:32:47.723484959Z App is running
+2026-11-30T17:32:52.726102920Z App is running
+2026-11-30T17:32:57.727432047Z App is running
+2026-11-30T17:33:02.727743591Z App is running
+2026-11-30T17:33:32.986+00:00 $ kubectl logs web-app-78f59fd6b8-hpsm9 --previous --timestamps --tail=7
+2026-11-30T17:32:32.718454466Z App is running
+2026-11-30T17:32:37.719613760Z App is running
+2026-11-30T17:32:42.723101804Z App is running
+2026-11-30T17:32:47.726031126Z App is running
+2026-11-30T17:32:52.726257961Z App is running
+2026-11-30T17:32:57.727264505Z App is running
+2026-11-30T17:33:02.727585424Z App is running
+2026-11-30T17:33:33.023+00:00 $ kubectl get pods -w -o wide
+NAME                          READY   STATUS    RESTARTS   AGE    IP          NODE                             NOMINATED NODE   READINESS GATES
+db-service-566c4d94dd-cxvlq   1/1     Running   0          38s    10.42.0.7   k3d-otv-probes-409659-server-0   <none>           <none>
+probe-client                  1/1     Running   0          105s   10.42.0.6   k3d-otv-probes-409659-server-0   <none>           <none>
+web-app-78f59fd6b8-h9hml      1/1     Running   0          105s   10.42.0.5   k3d-otv-probes-409659-server-0   <none>           <none>
+web-app-78f59fd6b8-hpsm9      1/1     Running   0          105s   10.42.0.4   k3d-otv-probes-409659-server-0   <none>           <none>
+db-service-566c4d94dd-cxvlq   1/1     Terminating   0          38s    10.42.0.7   k3d-otv-probes-409659-server-0   <none>           <none>
+db-service-566c4d94dd-cxvlq   1/1     Terminating   0          38s    10.42.0.7   k3d-otv-probes-409659-server-0   <none>           <none>
+db-service-566c4d94dd-cxvlq   0/1     Completed     0          38s    10.42.0.7   k3d-otv-probes-409659-server-0   <none>           <none>
+db-service-566c4d94dd-cxvlq   0/1     Completed     0          39s    10.42.0.7   k3d-otv-probes-409659-server-0   <none>           <none>
+db-service-566c4d94dd-cxvlq   0/1     Completed     0          39s    10.42.0.7   k3d-otv-probes-409659-server-0   <none>           <none>
+web-app-78f59fd6b8-hpsm9      1/1     Running       1 (0s ago)   2m25s   10.42.0.4   k3d-otv-probes-409659-server-0   <none>           <none>
+web-app-78f59fd6b8-h9hml      1/1     Running       1 (0s ago)   2m25s   10.42.0.5   k3d-otv-probes-409659-server-0   <none>           <none>
+web-app-78f59fd6b8-hpsm9      1/1     Running       2 (0s ago)   3m5s    10.42.0.4   k3d-otv-probes-409659-server-0   <none>           <none>
+web-app-78f59fd6b8-h9hml      1/1     Running       2 (0s ago)   3m5s    10.42.0.5   k3d-otv-probes-409659-server-0   <none>           <none>
+web-app-78f59fd6b8-h9hml      1/1     Running       3 (0s ago)   3m45s   10.42.0.5   k3d-otv-probes-409659-server-0   <none>           <none>
+web-app-78f59fd6b8-hpsm9      1/1     Running       3 (0s ago)   3m45s   10.42.0.4   k3d-otv-probes-409659-server-0   <none>           <none>
+
+=== ЗАМЕНА МАНИФЕСТА ===
+$ kubectl delete -f broken_manifest.yaml --wait=true
+deployment.apps "db-service" deleted from probe-lab namespace
+service "db-service" deleted from probe-lab namespace
+deployment.apps "web-app" deleted from probe-lab namespace
+$ kubectl delete service/web-app --wait=true
+service "web-app" deleted from probe-lab namespace
+$ kubectl apply -f fixed_manifest.yaml
+deployment.apps/db-service created
+service/db-service created
+deployment.apps/web-app created
+service/web-app created
+Waiting for deployment "db-service" rollout to finish: 0 of 1 updated replicas are available...
+deployment "db-service" successfully rolled out
+Waiting for deployment "web-app" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "web-app" rollout to finish: 1 of 2 updated replicas are available...
+deployment "web-app" successfully rolled out
+$ kubectl wait --for=delete pods -l pod-template-hash=78f59fd6b8 --timeout=90s
+pod/web-app-78f59fd6b8-h9hml condition met
+pod/web-app-78f59fd6b8-hpsm9 condition met
+NAME                       READY   STATUS    RESTARTS   AGE   IP           NODE                             NOMINATED NODE   READINESS GATES
+web-app-799f554c9b-7ln4z   1/1     Running   0          45s   10.42.0.9    k3d-otv-probes-409659-server-0   <none>           <none>
+web-app-799f554c9b-x927b   1/1     Running   0          45s   10.42.0.10   k3d-otv-probes-409659-server-0   <none>           <none>
+
+=== ИСПРАВЛЕННЫЙ МАНИФЕСТ · ТОТ ЖЕ ОТКАЗ И ВОССТАНОВЛЕНИЕ ===
+2026-11-30T17:34:18.523+00:00 Сценарий fixed, окно наблюдения=145s
+2026-11-30T17:34:18.523+00:00 $ kubectl get pods,svc,endpointslices -o wide
+NAME                              READY   STATUS    RESTARTS   AGE     IP           NODE                             NOMINATED NODE   READINESS GATES
+pod/db-service-566c4d94dd-qkq8r   1/1     Running   0          45s     10.42.0.8    k3d-otv-probes-409659-server-0   <none>           <none>
+pod/probe-client                  1/1     Running   0          4m56s   10.42.0.6    k3d-otv-probes-409659-server-0   <none>           <none>
+pod/web-app-799f554c9b-7ln4z      1/1     Running   0          45s     10.42.0.9    k3d-otv-probes-409659-server-0   <none>           <none>
+pod/web-app-799f554c9b-x927b      1/1     Running   0          45s     10.42.0.10   k3d-otv-probes-409659-server-0   <none>           <none>
+
+NAME                 TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE   SELECTOR
+service/db-service   ClusterIP   10.43.164.152   <none>        80/TCP     45s   app=db
+service/web-app      ClusterIP   10.43.50.57     <none>        8080/TCP   45s   app=probe-demo
+
+NAME                                              ADDRESSTYPE   PORTS   ENDPOINTS              AGE
+endpointslice.discovery.k8s.io/db-service-dntgf   IPv4          80      10.42.0.8              45s
+endpointslice.discovery.k8s.io/web-app-tq49b      IPv4          8080    10.42.0.10,10.42.0.9   45s
+2026-11-30T17:34:18.557+00:00 $ kubectl exec pod/probe-client -- wget -q -S -T 2 -O /dev/null http://db-service:80/
+  HTTP/1.1 200 OK
+  Server: nginx/1.31.10
+  Date: Mon, 30 Nov 2026 17:34:18 GMT
+  Content-Type: text/html
+  Content-Length: 896
+  Last-Modified: Thu, 19 Nov 2026 19:39:05 GMT
+  Connection: close
+  ETag: "6aff5059-380"
+  Accept-Ranges: bytes
+2026-11-30T17:34:18.614+00:00 $ kubectl exec pod/probe-client -- wget -q -S -T 2 -O - http://web-app:8080/
+  HTTP/1.1 200 OK
+  Date: Mon, 30 Nov 2026 17:34:18 GMT
+  Connection: close
+  Content-type: text/html
+  Accept-Ranges: bytes
+  Last-Modified: Mon, 30 Nov 2026 17:33:33 GMT
+  ETag: "6b0db36d-e"
+  Content-Length: 14
+  
+probe-demo OK
+2026-11-30T17:34:18.664+00:00 Инъекция: $ kubectl scale deploy/db-service --replicas=0
+deployment.apps/db-service scaled
+2026-11-30T17:34:18.698+00:00 Injection timestamp: 2026-11-30T17:34:18.664+00:00
+2026-11-30T17:34:18.734+00:00 t=0.070s {"web": {"web-app-799f554c9b-7ln4z": {"pod_uid": "be9a8ee6-4cc7-44ba-b326-74c972a7281f", "ready": true, "restarts": 0, "state": "running", "reason": null, "running_since": "2026-11-30T17:33:33Z", "previous": {}}, "web-app-799f554c9b-x927b": {"pod_uid": "9acb5171-c59c-406a-ada6-454aab781ea5", "ready": true, "restarts": 0, "state": "running", "reason": null, "running_since": "2026-11-30T17:33:33Z", "previous": {}}}, "endpoint_ready": {"db-service": [], "web-app": ["web-app-799f554c9b-7ln4z", "web-app-799f554c9b-x927b"]}, "endpoints": {"db-service": {"db-service-566c4d94dd-qkq8r": {"ready": false, "serving": true, "terminating": true}}, "web-app": {"web-app-799f554c9b-x927b": {"ready": true, "serving": true, "terminating": false}, "web-app-799f554c9b-7ln4z": {"ready": true, "serving": true, "terminating": false}}}}
+2026-11-30T17:34:19.795+00:00 t=1.131s {"web": {"web-app-799f554c9b-7ln4z": {"pod_uid": "be9a8ee6-4cc7-44ba-b326-74c972a7281f", "ready": true, "restarts": 0, "state": "running", "reason": null, "running_since": "2026-11-30T17:33:33Z", "previous": {}}, "web-app-799f554c9b-x927b": {"pod_uid": "9acb5171-c59c-406a-ada6-454aab781ea5", "ready": true, "restarts": 0, "state": "running", "reason": null, "running_since": "2026-11-30T17:33:33Z", "previous": {}}}, "endpoint_ready": {"db-service": [], "web-app": ["web-app-799f554c9b-7ln4z", "web-app-799f554c9b-x927b"]}, "endpoints": {"db-service": {}, "web-app": {"web-app-799f554c9b-x927b": {"ready": true, "serving": true, "terminating": false}, "web-app-799f554c9b-7ln4z": {"ready": true, "serving": true, "terminating": false}}}}
+2026-11-30T17:34:26.219+00:00 t=7.555s {"web": {"web-app-799f554c9b-7ln4z": {"pod_uid": "be9a8ee6-4cc7-44ba-b326-74c972a7281f", "ready": false, "restarts": 0, "state": "running", "reason": null, "running_since": "2026-11-30T17:33:33Z", "previous": {}}, "web-app-799f554c9b-x927b": {"pod_uid": "9acb5171-c59c-406a-ada6-454aab781ea5", "ready": false, "restarts": 0, "state": "running", "reason": null, "running_since": "2026-11-30T17:33:33Z", "previous": {}}}, "endpoint_ready": {"db-service": [], "web-app": []}, "endpoints": {"db-service": {}, "web-app": {"web-app-799f554c9b-x927b": {"ready": false, "serving": false, "terminating": false}, "web-app-799f554c9b-7ln4z": {"ready": false, "serving": false, "terminating": false}}}}
+2026-11-30T17:36:44.264+00:00 Итог под отключённой БД t=145.599s {"web": {"web-app-799f554c9b-7ln4z": {"pod_uid": "be9a8ee6-4cc7-44ba-b326-74c972a7281f", "ready": false, "restarts": 0, "state": "running", "reason": null, "running_since": "2026-11-30T17:33:33Z", "previous": {}}, "web-app-799f554c9b-x927b": {"pod_uid": "9acb5171-c59c-406a-ada6-454aab781ea5", "ready": false, "restarts": 0, "state": "running", "reason": null, "running_since": "2026-11-30T17:33:33Z", "previous": {}}}, "endpoint_ready": {"db-service": [], "web-app": []}, "endpoints": {"db-service": {}, "web-app": {"web-app-799f554c9b-x927b": {"ready": false, "serving": false, "terminating": false}, "web-app-799f554c9b-7ln4z": {"ready": false, "serving": false, "terminating": false}}}}
+2026-11-30T17:36:44.264+00:00 $ kubectl get events --sort-by=.lastTimestamp
+LAST SEEN   TYPE      REASON              OBJECT                             MESSAGE
+3m11s       Normal    Scheduled           pod/db-service-566c4d94dd-qkq8r    Successfully assigned probe-lab/db-service-566c4d94dd-qkq8r to k3d-otv-probes-409659-server-0
+7m22s       Normal    Scheduled           pod/web-app-78f59fd6b8-h9hml       Successfully assigned probe-lab/web-app-78f59fd6b8-h9hml to k3d-otv-probes-409659-server-0
+3m11s       Normal    Scheduled           pod/web-app-799f554c9b-x927b       Successfully assigned probe-lab/web-app-799f554c9b-x927b to k3d-otv-probes-409659-server-0
+3m11s       Normal    Scheduled           pod/web-app-799f554c9b-7ln4z       Successfully assigned probe-lab/web-app-799f554c9b-7ln4z to k3d-otv-probes-409659-server-0
+7m22s       Normal    Scheduled           pod/probe-client                   Successfully assigned probe-lab/probe-client to k3d-otv-probes-409659-server-0
+7m22s       Normal    Scheduled           pod/db-service-566c4d94dd-pgjn2    Successfully assigned probe-lab/db-service-566c4d94dd-pgjn2 to k3d-otv-probes-409659-server-0
+6m14s       Normal    Scheduled           pod/db-service-566c4d94dd-cxvlq    Successfully assigned probe-lab/db-service-566c4d94dd-cxvlq to k3d-otv-probes-409659-server-0
+7m22s       Normal    Scheduled           pod/web-app-78f59fd6b8-hpsm9       Successfully assigned probe-lab/web-app-78f59fd6b8-hpsm9 to k3d-otv-probes-409659-server-0
+7m22s       Normal    Pulling             pod/web-app-78f59fd6b8-h9hml       Pulling image "busybox:1.36"
+7m22s       Normal    SuccessfulCreate    replicaset/db-service-566c4d94dd   Created pod: db-service-566c4d94dd-pgjn2
+7m22s       Normal    SuccessfulCreate    replicaset/web-app-78f59fd6b8      Created pod: web-app-78f59fd6b8-hpsm9
+7m22s       Normal    Pulling             pod/probe-client                   Pulling image "busybox:1.36"
+7m22s       Normal    ScalingReplicaSet   deployment/web-app                 Scaled up replica set web-app-78f59fd6b8 from 0 to 2
+7m22s       Normal    Pulling             pod/web-app-78f59fd6b8-hpsm9       Pulling image "busybox:1.36"
+7m22s       Normal    SuccessfulCreate    replicaset/web-app-78f59fd6b8      Created pod: web-app-78f59fd6b8-h9hml
+7m22s       Normal    Pulling             pod/db-service-566c4d94dd-pgjn2    Pulling image "nginx:alpine"
+7m17s       Normal    Pulled              pod/web-app-78f59fd6b8-hpsm9       Successfully pulled image "busybox:1.36" in 4.969s (4.969s including waiting). Image size: 1906887 bytes.
+7m17s       Normal    Pulled              pod/web-app-78f59fd6b8-h9hml       Successfully pulled image "busybox:1.36" in 4.969s (4.969s including waiting). Image size: 1906887 bytes.
+7m17s       Normal    Started             pod/probe-client                   Container started
+7m17s       Normal    Created             pod/probe-client                   Container created
+7m17s       Normal    Pulled              pod/probe-client                   Successfully pulled image "busybox:1.36" in 4.915s (4.915s including waiting). Image size: 1906887 bytes.
+7m15s       Normal    Pulled              pod/db-service-566c4d94dd-pgjn2    Successfully pulled image "nginx:alpine" in 7.17s (7.17s including waiting). Image size: 29069312 bytes.
+7m15s       Normal    Started             pod/db-service-566c4d94dd-pgjn2    Container started
+7m15s       Normal    Created             pod/db-service-566c4d94dd-pgjn2    Container created
+6m16s       Normal    SuccessfulDelete    replicaset/db-service-566c4d94dd   Deleted pod: db-service-566c4d94dd-pgjn2
+6m16s       Normal    Killing             pod/db-service-566c4d94dd-pgjn2    Stopping container db
+6m15s       Normal    ScalingReplicaSet   deployment/db-service              Scaled up replica set db-service-566c4d94dd from 0 to 1
+6m15s       Normal    SuccessfulCreate    replicaset/db-service-566c4d94dd   Created pod: db-service-566c4d94dd-cxvlq
+6m14s       Normal    Created             pod/db-service-566c4d94dd-cxvlq    Container created
+6m14s       Normal    Started             pod/db-service-566c4d94dd-cxvlq    Container started
+6m14s       Normal    Pulled              pod/db-service-566c4d94dd-cxvlq    Container image "nginx:alpine" already present on machine and can be accessed by the pod
+5m37s       Normal    ScalingReplicaSet   deployment/db-service              Scaled down replica set db-service-566c4d94dd from 1 to 0
+5m37s       Normal    Killing             pod/db-service-566c4d94dd-cxvlq    Stopping container db
+5m37s       Normal    SuccessfulDelete    replicaset/db-service-566c4d94dd   Deleted pod: db-service-566c4d94dd-cxvlq
+3m27s       Normal    Killing             pod/web-app-78f59fd6b8-h9hml       Container app failed liveness probe, will be restarted
+3m27s       Warning   Unhealthy           pod/web-app-78f59fd6b8-hpsm9       Liveness probe failed: wget: error getting response
+3m27s       Warning   Unhealthy           pod/web-app-78f59fd6b8-h9hml       Liveness probe failed: wget: error getting response
+3m27s       Normal    Killing             pod/web-app-78f59fd6b8-hpsm9       Container app failed liveness probe, will be restarted
+3m11s       Normal    Pulled              pod/web-app-799f554c9b-x927b       Container image "busybox:1.36" already present on machine and can be accessed by the pod
+3m11s       Normal    Started             pod/web-app-799f554c9b-x927b       Container started
+3m11s       Normal    Started             pod/db-service-566c4d94dd-qkq8r    Container started
+3m11s       Normal    Created             pod/db-service-566c4d94dd-qkq8r    Container created
+3m11s       Normal    Pulled              pod/db-service-566c4d94dd-qkq8r    Container image "nginx:alpine" already present on machine and can be accessed by the pod
+3m11s       Normal    SuccessfulCreate    replicaset/web-app-799f554c9b      Created pod: web-app-799f554c9b-7ln4z
+3m11s       Normal    SuccessfulCreate    replicaset/web-app-799f554c9b      Created pod: web-app-799f554c9b-x927b
+3m11s       Normal    Created             pod/web-app-799f554c9b-x927b       Container created
+3m11s       Normal    Pulled              pod/web-app-799f554c9b-7ln4z       Container image "busybox:1.36" already present on machine and can be accessed by the pod
+3m11s       Normal    Started             pod/web-app-799f554c9b-7ln4z       Container started
+3m11s       Normal    Created             pod/web-app-799f554c9b-7ln4z       Container created
+3m11s       Normal    SuccessfulCreate    replicaset/db-service-566c4d94dd   Created pod: db-service-566c4d94dd-qkq8r
+3m11s       Normal    ScalingReplicaSet   deployment/web-app                 Scaled up replica set web-app-799f554c9b from 0 to 2
+3m11s       Normal    ScalingReplicaSet   deployment/db-service              Scaled up replica set db-service-566c4d94dd from 0 to 1
+2m57s       Normal    Started             pod/web-app-78f59fd6b8-h9hml       Container started
+2m57s       Normal    Killing             pod/web-app-78f59fd6b8-hpsm9       Stopping container app
+2m57s       Normal    Pulled              pod/web-app-78f59fd6b8-hpsm9       Container image "busybox:1.36" already present on machine and can be accessed by the pod
+2m57s       Normal    Started             pod/web-app-78f59fd6b8-hpsm9       Container started
+2m57s       Normal    Created             pod/web-app-78f59fd6b8-hpsm9       Container created
+2m57s       Normal    Killing             pod/web-app-78f59fd6b8-h9hml       Stopping container app
+2m57s       Normal    Pulled              pod/web-app-78f59fd6b8-h9hml       Container image "busybox:1.36" already present on machine and can be accessed by the pod
+2m57s       Normal    Created             pod/web-app-78f59fd6b8-h9hml       Container created
+2m26s       Normal    ScalingReplicaSet   deployment/db-service              Scaled down replica set db-service-566c4d94dd from 1 to 0
+2m26s       Normal    Killing             pod/db-service-566c4d94dd-qkq8r    Stopping container db
+2m26s       Normal    SuccessfulDelete    replicaset/db-service-566c4d94dd   Deleted pod: db-service-566c4d94dd-qkq8r
+29s         Warning   Unhealthy           pod/web-app-799f554c9b-7ln4z       Readiness probe failed: wget: error getting response
+28s         Warning   Unhealthy           pod/web-app-799f554c9b-x927b       Readiness probe failed: wget: error getting response
+2026-11-30T17:36:44.307+00:00 $ kubectl get events --sort-by=.lastTimestamp -o custom-columns=FIRST:.firstTimestamp,LAST:.lastTimestamp,COUNT:.count,OBJECT:.involvedObject.name,REASON:.reason,MESSAGE:.message
+FIRST                  LAST                   COUNT    OBJECT                        REASON              MESSAGE
+<nil>                  <nil>                  <none>   db-service-566c4d94dd-qkq8r   Scheduled           Successfully assigned probe-lab/db-service-566c4d94dd-qkq8r to k3d-otv-probes-409659-server-0
+<nil>                  <nil>                  <none>   web-app-78f59fd6b8-h9hml      Scheduled           Successfully assigned probe-lab/web-app-78f59fd6b8-h9hml to k3d-otv-probes-409659-server-0
+<nil>                  <nil>                  <none>   web-app-799f554c9b-x927b      Scheduled           Successfully assigned probe-lab/web-app-799f554c9b-x927b to k3d-otv-probes-409659-server-0
+<nil>                  <nil>                  <none>   web-app-799f554c9b-7ln4z      Scheduled           Successfully assigned probe-lab/web-app-799f554c9b-7ln4z to k3d-otv-probes-409659-server-0
+<nil>                  <nil>                  <none>   probe-client                  Scheduled           Successfully assigned probe-lab/probe-client to k3d-otv-probes-409659-server-0
+<nil>                  <nil>                  <none>   db-service-566c4d94dd-pgjn2   Scheduled           Successfully assigned probe-lab/db-service-566c4d94dd-pgjn2 to k3d-otv-probes-409659-server-0
+<nil>                  <nil>                  <none>   db-service-566c4d94dd-cxvlq   Scheduled           Successfully assigned probe-lab/db-service-566c4d94dd-cxvlq to k3d-otv-probes-409659-server-0
+<nil>                  <nil>                  <none>   web-app-78f59fd6b8-hpsm9      Scheduled           Successfully assigned probe-lab/web-app-78f59fd6b8-hpsm9 to k3d-otv-probes-409659-server-0
+2026-11-30T17:29:22Z   2026-11-30T17:29:22Z   1        web-app-78f59fd6b8-h9hml      Pulling             Pulling image "busybox:1.36"
+2026-11-30T17:29:22Z   2026-11-30T17:29:22Z   1        db-service-566c4d94dd         SuccessfulCreate    Created pod: db-service-566c4d94dd-pgjn2
+2026-11-30T17:29:22Z   2026-11-30T17:29:22Z   1        web-app-78f59fd6b8            SuccessfulCreate    Created pod: web-app-78f59fd6b8-hpsm9
+2026-11-30T17:29:22Z   2026-11-30T17:29:22Z   1        probe-client                  Pulling             Pulling image "busybox:1.36"
+2026-11-30T17:29:22Z   2026-11-30T17:29:22Z   1        web-app                       ScalingReplicaSet   Scaled up replica set web-app-78f59fd6b8 from 0 to 2
+2026-11-30T17:29:22Z   2026-11-30T17:29:22Z   1        web-app-78f59fd6b8-hpsm9      Pulling             Pulling image "busybox:1.36"
+2026-11-30T17:29:22Z   2026-11-30T17:29:22Z   1        web-app-78f59fd6b8            SuccessfulCreate    Created pod: web-app-78f59fd6b8-h9hml
+2026-11-30T17:29:22Z   2026-11-30T17:29:22Z   1        db-service-566c4d94dd-pgjn2   Pulling             Pulling image "nginx:alpine"
+2026-11-30T17:29:27Z   2026-11-30T17:29:27Z   1        web-app-78f59fd6b8-hpsm9      Pulled              Successfully pulled image "busybox:1.36" in 4.969s (4.969s including waiting). Image size: 1906887 bytes.
+2026-11-30T17:29:27Z   2026-11-30T17:29:27Z   1        web-app-78f59fd6b8-h9hml      Pulled              Successfully pulled image "busybox:1.36" in 4.969s (4.969s including waiting). Image size: 1906887 bytes.
+2026-11-30T17:29:27Z   2026-11-30T17:29:27Z   1        probe-client                  Started             Container started
+2026-11-30T17:29:27Z   2026-11-30T17:29:27Z   1        probe-client                  Created             Container created
+2026-11-30T17:29:27Z   2026-11-30T17:29:27Z   1        probe-client                  Pulled              Successfully pulled image "busybox:1.36" in 4.915s (4.915s including waiting). Image size: 1906887 bytes.
+2026-11-30T17:29:29Z   2026-11-30T17:29:29Z   1        db-service-566c4d94dd-pgjn2   Pulled              Successfully pulled image "nginx:alpine" in 7.17s (7.17s including waiting). Image size: 29069312 bytes.
+2026-11-30T17:29:29Z   2026-11-30T17:29:29Z   1        db-service-566c4d94dd-pgjn2   Started             Container started
+2026-11-30T17:29:29Z   2026-11-30T17:29:29Z   1        db-service-566c4d94dd-pgjn2   Created             Container created
+2026-11-30T17:30:28Z   2026-11-30T17:30:28Z   1        db-service-566c4d94dd         SuccessfulDelete    Deleted pod: db-service-566c4d94dd-pgjn2
+2026-11-30T17:30:28Z   2026-11-30T17:30:28Z   1        db-service-566c4d94dd-pgjn2   Killing             Stopping container db
+2026-11-30T17:29:22Z   2026-11-30T17:30:29Z   2        db-service                    ScalingReplicaSet   Scaled up replica set db-service-566c4d94dd from 0 to 1
+2026-11-30T17:30:29Z   2026-11-30T17:30:29Z   1        db-service-566c4d94dd         SuccessfulCreate    Created pod: db-service-566c4d94dd-cxvlq
+2026-11-30T17:30:30Z   2026-11-30T17:30:30Z   1        db-service-566c4d94dd-cxvlq   Created             Container created
+2026-11-30T17:30:30Z   2026-11-30T17:30:30Z   1        db-service-566c4d94dd-cxvlq   Started             Container started
+2026-11-30T17:30:30Z   2026-11-30T17:30:30Z   1        db-service-566c4d94dd-cxvlq   Pulled              Container image "nginx:alpine" already present on machine and can be accessed by the pod
+2026-11-30T17:30:28Z   2026-11-30T17:31:07Z   2        db-service                    ScalingReplicaSet   Scaled down replica set db-service-566c4d94dd from 1 to 0
+2026-11-30T17:31:07Z   2026-11-30T17:31:07Z   1        db-service-566c4d94dd-cxvlq   Killing             Stopping container db
+2026-11-30T17:31:07Z   2026-11-30T17:31:07Z   1        db-service-566c4d94dd         SuccessfulDelete    Deleted pod: db-service-566c4d94dd-cxvlq
+2026-11-30T17:31:17Z   2026-11-30T17:33:17Z   4        web-app-78f59fd6b8-h9hml      Killing             Container app failed liveness probe, will be restarted
+2026-11-30T17:31:12Z   2026-11-30T17:33:17Z   8        web-app-78f59fd6b8-hpsm9      Unhealthy           Liveness probe failed: wget: error getting response
+
+2026-11-30T17:31:12Z   2026-11-30T17:33:17Z   8        web-app-78f59fd6b8-h9hml      Unhealthy           Liveness probe failed: wget: error getting response
+
+2026-11-30T17:31:17Z   2026-11-30T17:33:17Z   4        web-app-78f59fd6b8-hpsm9      Killing             Container app failed liveness probe, will be restarted
+2026-11-30T17:33:33Z   2026-11-30T17:33:33Z   1        web-app-799f554c9b-x927b      Pulled              Container image "busybox:1.36" already present on machine and can be accessed by the pod
+2026-11-30T17:33:33Z   2026-11-30T17:33:33Z   1        web-app-799f554c9b-x927b      Started             Container started
+2026-11-30T17:33:33Z   2026-11-30T17:33:33Z   1        db-service-566c4d94dd-qkq8r   Started             Container started
+2026-11-30T17:33:33Z   2026-11-30T17:33:33Z   1        db-service-566c4d94dd-qkq8r   Created             Container created
+2026-11-30T17:33:33Z   2026-11-30T17:33:33Z   1        db-service-566c4d94dd-qkq8r   Pulled              Container image "nginx:alpine" already present on machine and can be accessed by the pod
+2026-11-30T17:33:33Z   2026-11-30T17:33:33Z   1        web-app-799f554c9b            SuccessfulCreate    Created pod: web-app-799f554c9b-7ln4z
+2026-11-30T17:33:33Z   2026-11-30T17:33:33Z   1        web-app-799f554c9b            SuccessfulCreate    Created pod: web-app-799f554c9b-x927b
+2026-11-30T17:33:33Z   2026-11-30T17:33:33Z   1        web-app-799f554c9b-x927b      Created             Container created
+2026-11-30T17:33:33Z   2026-11-30T17:33:33Z   1        web-app-799f554c9b-7ln4z      Pulled              Container image "busybox:1.36" already present on machine and can be accessed by the pod
+2026-11-30T17:33:33Z   2026-11-30T17:33:33Z   1        web-app-799f554c9b-7ln4z      Started             Container started
+2026-11-30T17:33:33Z   2026-11-30T17:33:33Z   1        web-app-799f554c9b-7ln4z      Created             Container created
+2026-11-30T17:33:33Z   2026-11-30T17:33:33Z   1        db-service-566c4d94dd         SuccessfulCreate    Created pod: db-service-566c4d94dd-qkq8r
+2026-11-30T17:33:33Z   2026-11-30T17:33:33Z   1        web-app                       ScalingReplicaSet   Scaled up replica set web-app-799f554c9b from 0 to 2
+2026-11-30T17:33:33Z   2026-11-30T17:33:33Z   1        db-service                    ScalingReplicaSet   Scaled up replica set db-service-566c4d94dd from 0 to 1
+2026-11-30T17:29:27Z   2026-11-30T17:33:47Z   5        web-app-78f59fd6b8-h9hml      Started             Container started
+2026-11-30T17:33:47Z   2026-11-30T17:33:47Z   1        web-app-78f59fd6b8-hpsm9      Killing             Stopping container app
+2026-11-30T17:31:47Z   2026-11-30T17:33:47Z   4        web-app-78f59fd6b8-hpsm9      Pulled              Container image "busybox:1.36" already present on machine and can be accessed by the pod
+2026-11-30T17:29:27Z   2026-11-30T17:33:47Z   5        web-app-78f59fd6b8-hpsm9      Started             Container started
+2026-11-30T17:29:27Z   2026-11-30T17:33:47Z   5        web-app-78f59fd6b8-hpsm9      Created             Container created
+2026-11-30T17:33:47Z   2026-11-30T17:33:47Z   1        web-app-78f59fd6b8-h9hml      Killing             Stopping container app
+2026-11-30T17:31:47Z   2026-11-30T17:33:47Z   4        web-app-78f59fd6b8-h9hml      Pulled              Container image "busybox:1.36" already present on machine and can be accessed by the pod
+2026-11-30T17:29:27Z   2026-11-30T17:33:47Z   5        web-app-78f59fd6b8-h9hml      Created             Container created
+2026-11-30T17:34:18Z   2026-11-30T17:34:18Z   1        db-service                    ScalingReplicaSet   Scaled down replica set db-service-566c4d94dd from 1 to 0
+2026-11-30T17:34:18Z   2026-11-30T17:34:18Z   1        db-service-566c4d94dd-qkq8r   Killing             Stopping container db
+2026-11-30T17:34:18Z   2026-11-30T17:34:18Z   1        db-service-566c4d94dd         SuccessfulDelete    Deleted pod: db-service-566c4d94dd-qkq8r
+2026-11-30T17:34:21Z   2026-11-30T17:36:15Z   25       web-app-799f554c9b-7ln4z      Unhealthy           Readiness probe failed: wget: error getting response
+
+2026-11-30T17:34:21Z   2026-11-30T17:36:16Z   25       web-app-799f554c9b-x927b      Unhealthy           Readiness probe failed: wget: error getting response
+2026-11-30T17:36:44.349+00:00 $ kubectl describe pods -l app=probe-demo
+Name:             web-app-799f554c9b-7ln4z
+Namespace:        probe-lab
+Priority:         0
+Service Account:  default
+Node:             k3d-otv-probes-409659-server-0/172.21.0.3
+Start Time:       Mon, 30 Nov 2026 20:33:33 +0300
+Labels:           app=probe-demo
+                  pod-template-hash=799f554c9b
+Annotations:      <none>
+Status:           Running
+IP:               10.42.0.9
+IPs:
+  IP:           10.42.0.9
+Controlled By:  ReplicaSet/web-app-799f554c9b
+Containers:
+  app:
+    Container ID:  containerd://66d07bc8b1df8d964ba5a216cebc83a5c9c49a995a669937380879df4093234c
+    Image:         busybox:1.36
+    Image ID:      docker.io/library/busybox@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662
+    Port:          8080/TCP (http)
+    Host Port:     0/TCP (http)
+    Command:
+      sh
+      -ec
+      mkdir -p /www
+      printf 'probe-demo OK\n' > /www/index.html
+      exec httpd -f -p 8080 -h /www
+      
+    State:          Running
+      Started:      Mon, 30 Nov 2026 20:33:33 +0300
+    Ready:          False
+    Restart Count:  0
+    Liveness:       http-get http://:http/ delay=0s timeout=2s period=5s #success=1 #failure=3
+    Readiness:      exec [sh -ec wget -q -T 1 -O /dev/null http://127.0.0.1:8080/
+wget -q -T 2 -O /dev/null http://db-service:80/
+] delay=0s timeout=3s period=5s #success=1 #failure=2
+    Startup:      http-get http://:http/ delay=0s timeout=2s period=2s #success=1 #failure=10
+    Environment:  <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-z9mmf (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-z9mmf:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+
+
+Name:             web-app-799f554c9b-x927b
+Namespace:        probe-lab
+Priority:         0
+Service Account:  default
+Node:             k3d-otv-probes-409659-server-0/172.21.0.3
+Start Time:       Mon, 30 Nov 2026 20:33:33 +0300
+Labels:           app=probe-demo
+                  pod-template-hash=799f554c9b
+Annotations:      <none>
+Status:           Running
+IP:               10.42.0.10
+IPs:
+  IP:           10.42.0.10
+Controlled By:  ReplicaSet/web-app-799f554c9b
+Containers:
+  app:
+    Container ID:  containerd://6445eac6d370860f408a1c9be81713aff66aa5d5e43c00237a72b6fd091fe2ad
+    Image:         busybox:1.36
+    Image ID:      docker.io/library/busybox@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662
+    Port:          8080/TCP (http)
+    Host Port:     0/TCP (http)
+    Command:
+      sh
+      -ec
+      mkdir -p /www
+      printf 'probe-demo OK\n' > /www/index.html
+      exec httpd -f -p 8080 -h /www
+      
+    State:          Running
+      Started:      Mon, 30 Nov 2026 20:33:33 +0300
+    Ready:          False
+    Restart Count:  0
+    Liveness:       http-get http://:http/ delay=0s timeout=2s period=5s #success=1 #failure=3
+    Readiness:      exec [sh -ec wget -q -T 1 -O /dev/null http://127.0.0.1:8080/
+wget -q -T 2 -O /dev/null http://db-service:80/
+] delay=0s timeout=3s period=5s #success=1 #failure=2
+    Startup:      http-get http://:http/ delay=0s timeout=2s period=2s #success=1 #failure=10
+    Environment:  <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-gsxgw (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-gsxgw:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+2026-11-30T17:36:44.386+00:00 $ kubectl exec web-app-799f554c9b-7ln4z -- wget -q -S -T 1 -O - http://127.0.0.1:8080/
+  HTTP/1.1 200 OK
+  Date: Mon, 30 Nov 2026 17:36:44 GMT
+  Connection: close
+  Content-type: text/html
+  Accept-Ranges: bytes
+  Last-Modified: Mon, 30 Nov 2026 17:33:33 GMT
+  ETag: "6b0db36d-e"
+  Content-Length: 14
+  
+probe-demo OK
+2026-11-30T17:36:44.447+00:00 $ kubectl exec web-app-799f554c9b-x927b -- wget -q -S -T 1 -O - http://127.0.0.1:8080/
+  HTTP/1.1 200 OK
+  Date: Mon, 30 Nov 2026 17:36:44 GMT
+  Connection: close
+  Content-type: text/html
+  Accept-Ranges: bytes
+  Last-Modified: Mon, 30 Nov 2026 17:33:33 GMT
+  ETag: "6b0db36d-e"
+  Content-Length: 14
+  
+probe-demo OK
+2026-11-30T17:36:44.497+00:00 $ kubectl exec pod/probe-client -- wget -q -S -T 2 -O - http://web-app:8080/
+wget: error getting response
+command terminated with exit code 1
+2026-11-30T17:36:44.762+00:00 exit=1
+2026-11-30T17:36:44.762+00:00 $ kubectl scale deploy/db-service --replicas=1
+deployment.apps/db-service scaled
+2026-11-30T17:36:44.850+00:00 restore_t=0.088s {"web": {"web-app-799f554c9b-7ln4z": {"pod_uid": "be9a8ee6-4cc7-44ba-b326-74c972a7281f", "ready": false, "restarts": 0, "state": "running", "reason": null, "running_since": "2026-11-30T17:33:33Z", "previous": {}}, "web-app-799f554c9b-x927b": {"pod_uid": "9acb5171-c59c-406a-ada6-454aab781ea5", "ready": false, "restarts": 0, "state": "running", "reason": null, "running_since": "2026-11-30T17:33:33Z", "previous": {}}}, "endpoint_ready": {"db-service": [], "web-app": []}, "endpoints": {"db-service": {}, "web-app": {"web-app-799f554c9b-x927b": {"ready": false, "serving": false, "terminating": false}, "web-app-799f554c9b-7ln4z": {"ready": false, "serving": false, "terminating": false}}}}
+2026-11-30T17:36:45.925+00:00 restore_t=1.163s {"web": {"web-app-799f554c9b-7ln4z": {"pod_uid": "be9a8ee6-4cc7-44ba-b326-74c972a7281f", "ready": false, "restarts": 0, "state": "running", "reason": null, "running_since": "2026-11-30T17:33:33Z", "previous": {}}, "web-app-799f554c9b-x927b": {"pod_uid": "9acb5171-c59c-406a-ada6-454aab781ea5", "ready": true, "restarts": 0, "state": "running", "reason": null, "running_since": "2026-11-30T17:33:33Z", "previous": {}}}, "endpoint_ready": {"db-service": ["db-service-566c4d94dd-lx2cq"], "web-app": ["web-app-799f554c9b-x927b"]}, "endpoints": {"db-service": {"db-service-566c4d94dd-lx2cq": {"ready": true, "serving": true, "terminating": false}}, "web-app": {"web-app-799f554c9b-x927b": {"ready": true, "serving": true, "terminating": false}, "web-app-799f554c9b-7ln4z": {"ready": false, "serving": false, "terminating": false}}}}
+2026-11-30T17:36:50.199+00:00 restore_t=5.436s {"web": {"web-app-799f554c9b-7ln4z": {"pod_uid": "be9a8ee6-4cc7-44ba-b326-74c972a7281f", "ready": true, "restarts": 0, "state": "running", "reason": null, "running_since": "2026-11-30T17:33:33Z", "previous": {}}, "web-app-799f554c9b-x927b": {"pod_uid": "9acb5171-c59c-406a-ada6-454aab781ea5", "ready": true, "restarts": 0, "state": "running", "reason": null, "running_since": "2026-11-30T17:33:33Z", "previous": {}}}, "endpoint_ready": {"db-service": ["db-service-566c4d94dd-lx2cq"], "web-app": ["web-app-799f554c9b-7ln4z", "web-app-799f554c9b-x927b"]}, "endpoints": {"db-service": {"db-service-566c4d94dd-lx2cq": {"ready": true, "serving": true, "terminating": false}}, "web-app": {"web-app-799f554c9b-x927b": {"ready": true, "serving": true, "terminating": false}, "web-app-799f554c9b-7ln4z": {"ready": true, "serving": true, "terminating": false}}}}
+2026-11-30T17:36:50.199+00:00 $ kubectl exec pod/probe-client -- wget -q -S -T 2 -O - http://web-app:8080/
+  HTTP/1.1 200 OK
+  Date: Mon, 30 Nov 2026 17:36:50 GMT
+  Connection: close
+  Content-type: text/html
+  Accept-Ranges: bytes
+  Last-Modified: Mon, 30 Nov 2026 17:33:33 GMT
+  ETag: "6b0db36d-e"
+  Content-Length: 14
+  
+probe-demo OK
+2026-11-30T17:36:50.274+00:00 $ kubectl get pods,svc,endpointslices -o wide
+NAME                              READY   STATUS    RESTARTS   AGE     IP           NODE                             NOMINATED NODE   READINESS GATES
+pod/db-service-566c4d94dd-lx2cq   1/1     Running   0          6s      10.42.0.11   k3d-otv-probes-409659-server-0   <none>           <none>
+pod/probe-client                  1/1     Running   0          7m28s   10.42.0.6    k3d-otv-probes-409659-server-0   <none>           <none>
+pod/web-app-799f554c9b-7ln4z      1/1     Running   0          3m17s   10.42.0.9    k3d-otv-probes-409659-server-0   <none>           <none>
+pod/web-app-799f554c9b-x927b      1/1     Running   0          3m17s   10.42.0.10   k3d-otv-probes-409659-server-0   <none>           <none>
+
+NAME                 TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE     SELECTOR
+service/db-service   ClusterIP   10.43.164.152   <none>        80/TCP     3m17s   app=db
+service/web-app      ClusterIP   10.43.50.57     <none>        8080/TCP   3m17s   app=probe-demo
+
+NAME                                              ADDRESSTYPE   PORTS   ENDPOINTS              AGE
+endpointslice.discovery.k8s.io/db-service-dntgf   IPv4          80      10.42.0.11             3m17s
+endpointslice.discovery.k8s.io/web-app-tq49b      IPv4          8080    10.42.0.10,10.42.0.9   3m17s
+2026-11-30T17:36:50.317+00:00 $ kubectl get pods -w -o wide
+NAME                          READY   STATUS    RESTARTS   AGE     IP           NODE                             NOMINATED NODE   READINESS GATES
+db-service-566c4d94dd-qkq8r   1/1     Running   0          45s     10.42.0.8    k3d-otv-probes-409659-server-0   <none>           <none>
+probe-client                  1/1     Running   0          4m56s   10.42.0.6    k3d-otv-probes-409659-server-0   <none>           <none>
+web-app-799f554c9b-7ln4z      1/1     Running   0          45s     10.42.0.9    k3d-otv-probes-409659-server-0   <none>           <none>
+web-app-799f554c9b-x927b      1/1     Running   0          45s     10.42.0.10   k3d-otv-probes-409659-server-0   <none>           <none>
+db-service-566c4d94dd-qkq8r   1/1     Terminating   0          45s     10.42.0.8    k3d-otv-probes-409659-server-0   <none>           <none>
+db-service-566c4d94dd-qkq8r   1/1     Terminating   0          45s     10.42.0.8    k3d-otv-probes-409659-server-0   <none>           <none>
+db-service-566c4d94dd-qkq8r   0/1     Completed     0          45s     10.42.0.8    k3d-otv-probes-409659-server-0   <none>           <none>
+db-service-566c4d94dd-qkq8r   0/1     Completed     0          45s     10.42.0.8    k3d-otv-probes-409659-server-0   <none>           <none>
+db-service-566c4d94dd-qkq8r   0/1     Completed     0          45s     10.42.0.8    k3d-otv-probes-409659-server-0   <none>           <none>
+web-app-799f554c9b-7ln4z      0/1     Running       0          53s     10.42.0.9    k3d-otv-probes-409659-server-0   <none>           <none>
+web-app-799f554c9b-x927b      0/1     Running       0          53s     10.42.0.10   k3d-otv-probes-409659-server-0   <none>           <none>
+db-service-566c4d94dd-lx2cq   0/1     Pending       0          0s      <none>       <none>                           <none>           <none>
+db-service-566c4d94dd-lx2cq   0/1     Pending       0          0s      <none>       k3d-otv-probes-409659-server-0   <none>           <none>
+db-service-566c4d94dd-lx2cq   0/1     ContainerCreating   0          0s      <none>       k3d-otv-probes-409659-server-0   <none>           <none>
+db-service-566c4d94dd-lx2cq   0/1     ContainerCreating   0          1s      <none>       k3d-otv-probes-409659-server-0   <none>           <none>
+db-service-566c4d94dd-lx2cq   1/1     Running             0          1s      10.42.0.11   k3d-otv-probes-409659-server-0   <none>           <none>
+web-app-799f554c9b-x927b      1/1     Running             0          3m12s   10.42.0.10   k3d-otv-probes-409659-server-0   <none>           <none>
+web-app-799f554c9b-7ln4z      1/1     Running             0          3m16s   10.42.0.9    k3d-otv-probes-409659-server-0   <none>           <none>
+
+=== ПРОВЕРКА МАНИФЕСТА И ИТОГОВОГО СОСТОЯНИЯ ===
+$ kubectl apply --dry-run=server -f fixed_manifest.yaml
+deployment.apps/db-service unchanged (server dry run)
+service/db-service unchanged (server dry run)
+deployment.apps/web-app unchanged (server dry run)
+service/web-app unchanged (server dry run)
+$ kubectl get deploy/db-service deploy/web-app
+NAME         READY   UP-TO-DATE   AVAILABLE   AGE
+db-service   1/1     1            1           3m57s
+web-app      2/2     2            2           3m57s

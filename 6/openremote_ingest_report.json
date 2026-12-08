@@ -1,0 +1,364 @@
+{
+    "student_id": 409659,
+    "variant": "C \u2014 Energy Grid & Threshold Alerting",
+    "run_id": "10e7c7bcfa",
+    "threshold": 84.7,
+    "platform": "OpenRemote",
+    "asset": {
+        "id": "45LTadqdQPctY9vFrspHrL",
+        "creation_http_status": 200,
+        "name": "Edge Grid 409659 10e7c7bcfa",
+        "realm": "master"
+    },
+    "rule": {
+        "id": 1013,
+        "name": "Edge 409659 threshold 10e7c7bcfa",
+        "enabled": true,
+        "creation_http_status": 200
+    },
+    "telemetry_received": 6,
+    "critical_alerts_received": 2,
+    "rule_acknowledgements": 2,
+    "openremote_readbacks": [
+        {
+            "kind": "alert",
+            "event": {
+                "id": "10e7c7bcfa-4",
+                "sequence": 4,
+                "captured_at": "2026-11-30T18:37:05.200+00:00",
+                "voltage": 84.8,
+                "threshold": 84.7,
+                "status": "CRITICAL",
+                "priority": "highest"
+            },
+            "http_status": 200,
+            "stored": {
+                "name": "alertStatus",
+                "type": "text",
+                "meta": {
+                    "ruleState": true
+                },
+                "value": "CRITICAL|10e7c7bcfa-4|84.8",
+                "timestamp": 1796063825417
+            },
+            "rule_ack": {
+                "name": "ruleAck",
+                "type": "text",
+                "meta": {},
+                "value": "CRITICAL|10e7c7bcfa-4|84.8",
+                "timestamp": 1796063827888
+            },
+            "observed_rule_ack_ms": 2573.15
+        },
+        {
+            "kind": "alert",
+            "event": {
+                "id": "10e7c7bcfa-5",
+                "sequence": 5,
+                "captured_at": "2026-11-30T18:37:05.200+00:00",
+                "voltage": 91.5,
+                "threshold": 84.7,
+                "status": "CRITICAL",
+                "priority": "highest"
+            },
+            "http_status": 200,
+            "stored": {
+                "name": "alertStatus",
+                "type": "text",
+                "meta": {
+                    "ruleState": true
+                },
+                "value": "CRITICAL|10e7c7bcfa-5|91.5",
+                "timestamp": 1796063827986
+            },
+            "rule_ack": {
+                "name": "ruleAck",
+                "type": "text",
+                "meta": {},
+                "value": "CRITICAL|10e7c7bcfa-5|91.5",
+                "timestamp": 1796063830900
+            },
+            "observed_rule_ack_ms": 2994.94
+        },
+        {
+            "kind": "telemetry",
+            "event": {
+                "id": "10e7c7bcfa-1",
+                "sequence": 1,
+                "captured_at": "2026-11-30T18:37:05.200+00:00",
+                "voltage": 71.2,
+                "threshold": 84.7,
+                "status": "NORMAL",
+                "priority": "normal"
+            },
+            "http_status": 200,
+            "stored": {
+                "name": "voltage",
+                "type": "number",
+                "meta": {
+                    "storeDataPoints": true
+                },
+                "value": 71.2,
+                "timestamp": 1796063830983
+            }
+        },
+        {
+            "kind": "telemetry",
+            "event": {
+                "id": "10e7c7bcfa-2",
+                "sequence": 2,
+                "captured_at": "2026-11-30T18:37:05.200+00:00",
+                "voltage": 84.6,
+                "threshold": 84.7,
+                "status": "NORMAL",
+                "priority": "normal"
+            },
+            "http_status": 200,
+            "stored": {
+                "name": "voltage",
+                "type": "number",
+                "meta": {
+                    "storeDataPoints": true
+                },
+                "value": 84.6,
+                "timestamp": 1796063831000
+            }
+        },
+        {
+            "kind": "telemetry",
+            "event": {
+                "id": "10e7c7bcfa-3",
+                "sequence": 3,
+                "captured_at": "2026-11-30T18:37:05.200+00:00",
+                "voltage": 84.7,
+                "threshold": 84.7,
+                "status": "NORMAL",
+                "priority": "normal"
+            },
+            "http_status": 200,
+            "stored": {
+                "name": "voltage",
+                "type": "number",
+                "meta": {
+                    "storeDataPoints": true
+                },
+                "value": 84.7,
+                "timestamp": 1796063831009
+            }
+        },
+        {
+            "kind": "telemetry",
+            "event": {
+                "id": "10e7c7bcfa-4",
+                "sequence": 4,
+                "captured_at": "2026-11-30T18:37:05.200+00:00",
+                "voltage": 84.8,
+                "threshold": 84.7,
+                "status": "CRITICAL",
+                "priority": "highest"
+            },
+            "http_status": 200,
+            "stored": {
+                "name": "voltage",
+                "type": "number",
+                "meta": {
+                    "storeDataPoints": true
+                },
+                "value": 84.8,
+                "timestamp": 1796063831018
+            }
+        },
+        {
+            "kind": "telemetry",
+            "event": {
+                "id": "10e7c7bcfa-5",
+                "sequence": 5,
+                "captured_at": "2026-11-30T18:37:05.200+00:00",
+                "voltage": 91.5,
+                "threshold": 84.7,
+                "status": "CRITICAL",
+                "priority": "highest"
+            },
+            "http_status": 200,
+            "stored": {
+                "name": "voltage",
+                "type": "number",
+                "meta": {
+                    "storeDataPoints": true
+                },
+                "value": 91.5,
+                "timestamp": 1796063831027
+            }
+        },
+        {
+            "kind": "telemetry",
+            "event": {
+                "id": "10e7c7bcfa-6",
+                "sequence": 6,
+                "captured_at": "2026-11-30T18:37:05.200+00:00",
+                "voltage": 73.2,
+                "threshold": 84.7,
+                "status": "NORMAL",
+                "priority": "normal"
+            },
+            "http_status": 200,
+            "stored": {
+                "name": "voltage",
+                "type": "number",
+                "meta": {
+                    "storeDataPoints": true
+                },
+                "value": 73.2,
+                "timestamp": 1796063831036
+            }
+        }
+    ],
+    "mqtt_alert_batch_puback_ms": 209.74,
+    "broker_received": [
+        {
+            "topic": "otv/409659/grid/alert",
+            "qos": 1,
+            "payload": {
+                "id": "10e7c7bcfa-4",
+                "sequence": 4,
+                "captured_at": "2026-11-30T18:37:05.200+00:00",
+                "voltage": 84.8,
+                "threshold": 84.7,
+                "status": "CRITICAL",
+                "priority": "highest"
+            }
+        },
+        {
+            "topic": "otv/409659/grid/alert",
+            "qos": 1,
+            "payload": {
+                "id": "10e7c7bcfa-5",
+                "sequence": 5,
+                "captured_at": "2026-11-30T18:37:05.200+00:00",
+                "voltage": 91.5,
+                "threshold": 84.7,
+                "status": "CRITICAL",
+                "priority": "highest"
+            }
+        },
+        {
+            "topic": "otv/409659/grid/telemetry",
+            "qos": 0,
+            "payload": {
+                "id": "10e7c7bcfa-1",
+                "sequence": 1,
+                "captured_at": "2026-11-30T18:37:05.200+00:00",
+                "voltage": 71.2,
+                "threshold": 84.7,
+                "status": "NORMAL",
+                "priority": "normal"
+            }
+        },
+        {
+            "topic": "otv/409659/grid/telemetry",
+            "qos": 0,
+            "payload": {
+                "id": "10e7c7bcfa-2",
+                "sequence": 2,
+                "captured_at": "2026-11-30T18:37:05.200+00:00",
+                "voltage": 84.6,
+                "threshold": 84.7,
+                "status": "NORMAL",
+                "priority": "normal"
+            }
+        },
+        {
+            "topic": "otv/409659/grid/telemetry",
+            "qos": 0,
+            "payload": {
+                "id": "10e7c7bcfa-3",
+                "sequence": 3,
+                "captured_at": "2026-11-30T18:37:05.200+00:00",
+                "voltage": 84.7,
+                "threshold": 84.7,
+                "status": "NORMAL",
+                "priority": "normal"
+            }
+        },
+        {
+            "topic": "otv/409659/grid/telemetry",
+            "qos": 0,
+            "payload": {
+                "id": "10e7c7bcfa-4",
+                "sequence": 4,
+                "captured_at": "2026-11-30T18:37:05.200+00:00",
+                "voltage": 84.8,
+                "threshold": 84.7,
+                "status": "CRITICAL",
+                "priority": "highest"
+            }
+        },
+        {
+            "topic": "otv/409659/grid/telemetry",
+            "qos": 0,
+            "payload": {
+                "id": "10e7c7bcfa-5",
+                "sequence": 5,
+                "captured_at": "2026-11-30T18:37:05.200+00:00",
+                "voltage": 91.5,
+                "threshold": 84.7,
+                "status": "CRITICAL",
+                "priority": "highest"
+            }
+        },
+        {
+            "topic": "otv/409659/grid/telemetry",
+            "qos": 0,
+            "payload": {
+                "id": "10e7c7bcfa-6",
+                "sequence": 6,
+                "captured_at": "2026-11-30T18:37:05.200+00:00",
+                "voltage": 73.2,
+                "threshold": 84.7,
+                "status": "NORMAL",
+                "priority": "normal"
+            }
+        }
+    ],
+    "final_attributes": {
+        "alertStatus": {
+            "name": "alertStatus",
+            "type": "text",
+            "meta": {
+                "ruleState": true
+            },
+            "value": "CRITICAL|10e7c7bcfa-5|91.5",
+            "timestamp": 1796063827986
+        },
+        "notes": {
+            "name": "notes",
+            "type": "text",
+            "meta": {},
+            "value": "Simulated electrical grid telemetry",
+            "timestamp": 1796063824811
+        },
+        "ruleAck": {
+            "name": "ruleAck",
+            "type": "text",
+            "meta": {},
+            "value": "CRITICAL|10e7c7bcfa-5|91.5",
+            "timestamp": 1796063830900
+        },
+        "location": {
+            "name": "location",
+            "type": "GEO_JSONPoint",
+            "meta": {},
+            "value": null,
+            "timestamp": 1796063824811
+        },
+        "voltage": {
+            "name": "voltage",
+            "type": "number",
+            "meta": {
+                "storeDataPoints": true
+            },
+            "value": 73.2,
+            "timestamp": 1796063831036
+        }
+    }
+}

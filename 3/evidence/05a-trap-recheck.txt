@@ -1,0 +1,14 @@
+phase=after
+ID             NAME                     MODE         REPLICAS   IMAGE                       PORTS
+nsocnkbugpzc   shop_frontend            replicated   3/3        yourrepo/flask-counter:v2   *:8080->5000/tcp
+9s7gjhfuuruc   shop_payment-processor   replicated   2/2        yourrepo/payment-stub:v1    
+ddt8vtq406qc   shop_redis               replicated   1/1        redis:7-alpine              
+name=shop_frontend networks=[{"Target":"ukxs8h2az0lulh6tj60f6padk","Aliases":["frontend"]}] ports=[{"Protocol":"tcp","TargetPort":5000,"PublishedPort":8080,"PublishMode":"ingress"}] labels={"com.docker.stack.namespace":"shop"}
+name=shop_payment-processor networks=[{"Target":"6j1cvelxa9ny5a72a0sioqpw9","Aliases":["payment-processor"]}] ports=null labels={"com.company.data-class":"payment-sensitive","com.docker.stack.namespace":"shop"}
+name=shop_backend id=ukxs8h2az0lulh6tj60f6padk internal=false options={"com.docker.network.driver.overlay.vxlanid_list":"4097","encrypted":"true"}
+name=shop_payments id=6j1cvelxa9ny5a72a0sioqpw9 internal=true options={"com.docker.network.driver.overlay.vxlanid_list":"4098","encrypted":"true"}
+frontend=manager2/b6eacf04d83b payment=manager3/81d5fb8f1e90 payment_ip=10.45.2.7
+redis DNS: ['10.45.1.2']
+http://payment-processor:5001/health: URLError: <urlopen error [Errno -5] Name has no usable address>
+http://10.45.2.7:5001/health: RemoteDisconnected: Remote end closed connection without response
+Payment local health: 200 {"service":"payment-stub","status":"ok"}

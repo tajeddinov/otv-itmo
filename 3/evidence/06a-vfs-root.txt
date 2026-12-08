@@ -1,0 +1,5 @@
+node=manager1 full_container_id=a12653d0eaf68b21d0936cc85bb5bcee22e36e850619d78630cdd80457a809dd PID=8685
+/var/lib/docker/image/vfs/layerdb/mounts/a12653d0eaf68b21d0936cc85bb5bcee22e36e850619d78630cdd80457a809dd/mount-id 4b269eb836dbf6d9dd964cd9203e72d4e568848bac96a5e377da5c7168b74e42
+drwxr-xr-x   20 root     root          4096 Nov 30 15:51 /var/lib/docker/vfs/dir/4b269eb836dbf6d9dd964cd9203e72d4e568848bac96a5e377da5c7168b74e42
+-rw-r--r--    1 root     root           794 Nov 30 15:47 /var/lib/docker/vfs/dir/4b269eb836dbf6d9dd964cd9203e72d4e568848bac96a5e377da5c7168b74e42/app/frontend.py
+491 431 254:1 /docker/volumes/otv-lab3_manager1/_data/vfs/dir/4b269eb836dbf6d9dd964cd9203e72d4e568848bac96a5e377da5c7168b74e42 / rw,relatime - ext4 /dev/vda1 rw,discard,noauto_da_alloc

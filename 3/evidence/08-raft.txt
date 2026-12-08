@@ -1,0 +1,61 @@
+2026-11-30T15:53:57.257+00:00 +0.106s manager status from manager1 exit=0
+manager1 Ready Leader
+manager2 Ready Reachable
+manager3 Ready Reachable
+2026-11-30T15:53:57.257+00:00 +0.106s docker compose kill -s SIGKILL manager1
+2026-11-30T15:53:57.489+00:00 +0.337s confirmed kill of manager1 
+2026-11-30T15:54:01.495+00:00 +4.343s manager status from manager2 exit=None
+command timed out after 4s
+2026-11-30T15:54:09.193+00:00 +12.041s manager status from manager2 exit=0
+manager1 Unknown Unreachable
+manager2 Unknown Reachable
+manager3 Unknown Leader
+2026-11-30T15:54:09.193+00:00 +12.042s elected manager3 after 11.936s; reachable managers=2/3
+2026-11-30T15:54:09.331+00:00 +12.180s services with quorum
+ID             NAME                     MODE         REPLICAS   IMAGE                       PORTS
+nsocnkbugpzc   shop_frontend            replicated   3/3        yourrepo/flask-counter:v1   *:8080->5000/tcp
+9s7gjhfuuruc   shop_payment-processor   replicated   2/2        yourrepo/payment-stub:v1    
+ddt8vtq406qc   shop_redis               replicated   1/1        redis:7-alpine
+2026-11-30T15:54:09.355+00:00 +12.203s HTTP with two managers attempt=1 (200, '{"node":"worker1","requests":2,"task":"22703db80a7d","version":"v1"}')
+2026-11-30T15:54:09.364+00:00 +12.213s HTTP with two managers attempt=2 (200, '{"node":"manager2","requests":3,"task":"5fbbf90a32ed","version":"v1"}')
+2026-11-30T15:54:09.367+00:00 +12.215s HTTP with two managers attempt=3 (200, '{"node":"worker1","requests":4,"task":"22703db80a7d","version":"v1"}')
+2026-11-30T15:54:09.367+00:00 +12.215s docker compose kill -s SIGKILL manager3
+2026-11-30T15:54:10.286+00:00 +13.134s confirmed kill of manager3 
+2026-11-30T15:54:17.296+00:00 +20.145s quorum_t=7.930s manager2 docker node ls exit=None
+command timed out after 7s
+2026-11-30T15:54:24.310+00:00 +27.159s quorum_t=14.943s manager2 docker service ls exit=None
+command timed out after 7s
+2026-11-30T15:54:24.451+00:00 +27.300s running tasks from manager2
+5fbbf90a32ed shop_frontend.1.lmn62u8disbgcgpw9r0nwfbnu Up 3 minutes
+2026-11-30T15:54:24.468+00:00 +27.316s HTTP through manager2 without quorum attempt=1 (200, '{"node":"manager2","requests":5,"task":"5fbbf90a32ed","version":"v1"}')
+2026-11-30T15:54:24.486+00:00 +27.335s HTTP through manager2 without quorum attempt=2 (200, '{"node":"worker1","requests":6,"task":"22703db80a7d","version":"v1"}')
+2026-11-30T15:54:24.491+00:00 +27.339s HTTP through manager2 without quorum attempt=3 (200, '{"node":"manager2","requests":7,"task":"5fbbf90a32ed","version":"v1"}')
+2026-11-30T15:54:24.607+00:00 +27.455s running tasks from worker1
+22703db80a7d shop_frontend.3.un2ldi6r6i1stz0bbqlrx5yq1 Up About a minute
+14a6f16c15eb shop_redis.1.jewixnyfapzmnlrxxnd66gn1u Up About a minute
+2026-11-30T15:54:24.611+00:00 +27.459s HTTP through worker1 without quorum attempt=1 (200, '{"node":"worker1","requests":8,"task":"22703db80a7d","version":"v1"}')
+2026-11-30T15:54:24.613+00:00 +27.461s HTTP through worker1 without quorum attempt=2 (200, '{"node":"manager2","requests":9,"task":"5fbbf90a32ed","version":"v1"}')
+2026-11-30T15:54:24.614+00:00 +27.463s HTTP through worker1 without quorum attempt=3 (200, '{"node":"worker1","requests":10,"task":"22703db80a7d","version":"v1"}')
+2026-11-30T15:54:24.722+00:00 +27.571s running tasks from worker2
+
+2026-11-30T15:54:24.725+00:00 +27.574s HTTP through worker2 without quorum attempt=1 (200, '{"node":"worker1","requests":11,"task":"22703db80a7d","version":"v1"}')
+2026-11-30T15:54:24.727+00:00 +27.576s HTTP through worker2 without quorum attempt=2 (200, '{"node":"manager2","requests":12,"task":"5fbbf90a32ed","version":"v1"}')
+2026-11-30T15:54:24.730+00:00 +27.578s HTTP through worker2 without quorum attempt=3 (200, '{"node":"worker1","requests":13,"task":"22703db80a7d","version":"v1"}')
+2026-11-30T15:54:24.730+00:00 +27.578s docker compose up -d --no-deps --force-recreate --no-build manager1 (retains each node's Docker data volume)
+2026-11-30T15:54:29.093+00:00 +31.942s manager status from manager2 exit=None
+command timed out after 4s
+2026-11-30T15:54:30.256+00:00 +33.105s manager status from manager2 exit=1
+Error response from daemon: rpc error: code = Unknown desc = The swarm does not have a leader. It's possible that too few managers are online. Make sure more than half of the managers are online.
+2026-11-30T15:54:34.830+00:00 +37.679s manager status from manager2 exit=0
+manager1 Unknown Reachable
+manager2 Unknown Leader
+manager3 Unknown Unreachable
+2026-11-30T15:54:34.830+00:00 +37.679s control plane restored leader=manager2 9.745s after recreate returned
+2026-11-30T15:54:34.830+00:00 +37.679s docker compose up -d --no-deps --force-recreate --no-build manager3 (retains each node's Docker data volume)
+2026-11-30T15:54:36.343+00:00 +39.192s node manager1 state=ready
+2026-11-30T15:54:39.862+00:00 +42.710s node manager2 state=ready
+2026-11-30T15:54:39.952+00:00 +42.801s node manager3 state=ready
+2026-11-30T15:54:40.039+00:00 +42.887s managers after rejoin
+manager1 Ready Reachable
+manager2 Ready Leader
+manager3 Ready Reachable

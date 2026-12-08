@@ -1,0 +1,45 @@
+version: "3.8"
+
+# Топология: 3 менеджера + 2 воркера
+# Сеть: overlay с шифрованием (--opt encrypted)
+# Update-стратегия: rolling, parallelism=2, failure_action=rollback
+# Storage driver (для справки, задаётся на уровне демона, не в stack.yml): vfs
+
+services:
+  redis:
+    image: redis:7-alpine
+    networks:
+      - backend
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == worker
+
+  frontend:
+    image: yourrepo/flask-counter:v1
+    ports:
+      - "8080:5000"
+    networks:
+      - backend
+    deploy:
+      replicas: 3
+      update_config:
+        parallelism: 2
+        failure_action: rollback
+        order: start-first
+
+  payment-processor:
+    image: yourrepo/payment-stub:v1
+    labels:
+      - "com.company.data-class=payment-sensitive"
+    networks:
+      - backend
+    deploy:
+      replicas: 2
+
+networks:
+  backend:
+    driver: overlay
+    driver_opts:
+        encrypted: "true"

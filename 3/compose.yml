@@ -1,0 +1,76 @@
+name: otv-lab3
+
+x-node: &node
+  image: otv-lab3-node:local
+  build: infra
+  privileged: true
+  command: ["dockerd", "--host=unix:///var/run/docker.sock", "--storage-driver=vfs"]
+  healthcheck:
+    test: ["CMD", "docker", "info", "--format", "{{.ServerVersion}}"]
+    interval: 2s
+    timeout: 4s
+    retries: 45
+
+services:
+  manager1:
+    <<: *node
+    hostname: manager1
+    networks:
+      underlay: {ipv4_address: 172.29.134.11}
+    ports: ["127.0.0.1:18081:8080"]
+    volumes: ["manager1:/var/lib/docker"]
+  manager2:
+    <<: *node
+    hostname: manager2
+    networks:
+      underlay: {ipv4_address: 172.29.134.12}
+    ports: ["127.0.0.1:18082:8080"]
+    volumes: ["manager2:/var/lib/docker"]
+  manager3:
+    <<: *node
+    hostname: manager3
+    networks:
+      underlay: {ipv4_address: 172.29.134.13}
+    ports: ["127.0.0.1:18083:8080"]
+    volumes: ["manager3:/var/lib/docker"]
+  worker1:
+    <<: *node
+    hostname: worker1
+    networks:
+      underlay: {ipv4_address: 172.29.134.21}
+    ports: ["127.0.0.1:18084:8080"]
+    volumes: ["worker1:/var/lib/docker"]
+  worker2:
+    <<: *node
+    hostname: worker2
+    networks:
+      underlay: {ipv4_address: 172.29.134.22}
+    ports: ["127.0.0.1:18085:8080"]
+    volumes: ["worker2:/var/lib/docker"]
+  internals:
+    <<: *node
+    hostname: internals
+    command: ["dockerd", "--host=unix:///var/run/docker.sock", "--storage-driver=overlay2"]
+    networks:
+      underlay: {ipv4_address: 172.29.134.31}
+    volumes: ["internals:/var/lib/docker"]
+  outside:
+    image: yourrepo/payment-stub:v1
+    hostname: outside
+    networks:
+      underlay: {ipv4_address: 172.29.134.40}
+    command: ["sh", "-ec", "mkdir -p /tmp/www; echo outside-ok > /tmp/www/index.html; exec python -m http.server 9000 --directory /tmp/www"]
+
+networks:
+  underlay:
+    ipam:
+      config:
+        - subnet: 172.29.134.0/24
+
+volumes:
+  manager1:
+  manager2:
+  manager3:
+  worker1:
+  worker2:
+  internals:

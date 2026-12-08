@@ -1,0 +1,46 @@
+{
+    "HOST_POOL": {
+        "HOST": [
+            {
+                "ID": 0,
+                "NAME": "edge-lxd-node-01",
+                "STATE": "2",
+                "RUNNING_VMS": 0,
+                "CLUSTER": "default",
+                "IM_MAD": "lxc",
+                "VM_MAD": "lxc",
+                "TEMPLATE": {
+                    "ARCH": "aarch64",
+                    "HOSTNAME": "lima-otv-lab6",
+                    "VERSION": "7.4.1",
+                    "TOTAL_CPU": 300,
+                    "TOTAL_MEM": 6053624
+                },
+                "HOST_SHARE": {
+                    "MEM_USAGE": 0,
+                    "CPU_USAGE": 0,
+                    "TOTAL_MEM": 6053624,
+                    "TOTAL_CPU": 300,
+                    "MAX_MEM": 6053624,
+                    "MAX_CPU": 300,
+                    "RUNNING_VMS": 0,
+                    "VMS_THREAD": 1
+                }
+            }
+        ]
+    },
+    "source": {
+        "endpoint": "http://127.0.0.1:2633/RPC2",
+        "method": "one.hostpool.info",
+        "collected_at_utc": "2026-11-30T18:34:07.197099+00:00"
+    },
+    "edge_lxd": {
+        "name": "edge-lxd-node-01",
+        "status": "Running",
+        "architecture": "aarch64",
+        "ipv4": "10.168.60.105",
+        "memory_max_bytes": 4294967296,
+        "cpu_weight": 100,
+        "source": "lxc list --format=json and cgroup v2"
+    }
+}

@@ -1,0 +1,19 @@
+Since --detach=false was not specified, tasks will be created in the background.
+In a future release, --detach=false will become the default.
+Creating network shop_backend
+Creating service shop_redis
+Creating service shop_frontend
+Creating service shop_payment-processor
+ID             NAME                     MODE         REPLICAS   IMAGE                       PORTS
+nsocnkbugpzc   shop_frontend            replicated   3/3        yourrepo/flask-counter:v1   *:8080->5000/tcp
+9s7gjhfuuruc   shop_payment-processor   replicated   2/2        yourrepo/payment-stub:v1    
+ddt8vtq406qc   shop_redis               replicated   1/1        redis:7-alpine              
+ID                          NAME                       IMAGE                       NODE       DESIRED STATE   CURRENT STATE                    ERROR     PORTS
+r5gih2cb9uxkynyd62gcdi8k9   shop_frontend.1            yourrepo/flask-counter:v1   manager2   Running         Running less than a second ago             
+pvouboxgg1s7oveyhrcy2rm9t   shop_frontend.2            yourrepo/flask-counter:v1   manager3   Running         Running less than a second ago             
+k96yt4zj189a64hiolpyjnwk3   shop_frontend.3            yourrepo/flask-counter:v1   manager1   Running         Running less than a second ago             
+gsg8ys7i2o2jdqo3ow9kxijpk   shop_payment-processor.1   yourrepo/payment-stub:v1    manager1   Running         Running less than a second ago             
+y55nntw03kj4orncaytf1fbk3   shop_payment-processor.2   yourrepo/payment-stub:v1    worker2    Running         Running less than a second ago             
+53uqimg9kuwtvbbzl4v5ahv5v   shop_redis.1               redis:7-alpine              worker1    Running         Running less than a second ago             
+name=shop_backend ipam=[{"Subnet":"10.45.1.0/24","Gateway":"10.45.1.1"}] opts={"com.docker.network.driver.overlay.vxlanid_list":"4097","encrypted":"true"}
+service_labels={"com.docker.stack.image":"yourrepo/payment-stub:v1","com.docker.stack.namespace":"shop"} container_labels={"com.company.data-class":"payment-sensitive","com.docker.stack.namespace":"shop"} network_ids=[{"Target":"ukxs8h2az0lulh6tj60f6padk","Aliases":["payment-processor"]}]

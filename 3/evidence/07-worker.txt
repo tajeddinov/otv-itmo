@@ -1,0 +1,31 @@
+2026-11-30T15:52:38.316+00:00 +0.403s preparing a joint failure of one frontend replica and Redis: drain worker1
+2026-11-30T15:52:44.371+00:00 +6.457s restored worker1 to Active before the timed failure
+2026-11-30T15:52:44.576+00:00 +6.662s baseline shop_frontend [('lmn62u8disbgcgpw9r0nwfbnu', 'shop_frontend.1', 'manager2', 'Running'), ('k69reojmntx6j4gqznwacg3zd', 'shop_frontend.2', 'manager1', 'Running'), ('seuxb5a4fol1hh6qmz6c8j036', 'shop_frontend.3', 'worker2', 'Running')]
+2026-11-30T15:52:44.576+00:00 +6.662s baseline shop_redis [('y96vpd30cat3zzjs1vddov7s0', 'shop_redis.1', 'worker2', 'Running')]
+2026-11-30T15:52:44.580+00:00 +6.666s baseline HTTP through manager3 (200, '{"node":"manager2","requests":2,"task":"5fbbf90a32ed","version":"v1"}')
+2026-11-30T15:52:44.580+00:00 +6.666s docker compose kill -s SIGKILL worker2
+2026-11-30T15:52:44.931+00:00 +7.017s confirmed kill of worker2 
+2026-11-30T15:52:46.719+00:00 +8.806s worker_t=2.140s node=worker2:ready frontend=[('lmn62u8disbgcgpw9r0nwfbnu', 'shop_frontend.1', 'manager2', 'Running'), ('k69reojmntx6j4gqznwacg3zd', 'shop_frontend.2', 'manager1', 'Running'), ('seuxb5a4fol1hh6qmz6c8j036', 'shop_frontend.3', 'worker2', 'Running')] redis=[('y96vpd30cat3zzjs1vddov7s0', 'shop_redis.1', 'worker2', 'Running')] HTTP=None timed out
+2026-11-30T15:52:48.762+00:00 +10.848s worker_t=4.182s node=worker2:ready frontend=[('lmn62u8disbgcgpw9r0nwfbnu', 'shop_frontend.1', 'manager2', 'Running'), ('k69reojmntx6j4gqznwacg3zd', 'shop_frontend.2', 'manager1', 'Running'), ('seuxb5a4fol1hh6qmz6c8j036', 'shop_frontend.3', 'worker2', 'Running')] redis=[('y96vpd30cat3zzjs1vddov7s0', 'shop_redis.1', 'worker2', 'Running')] HTTP=503 {"error":"TimeoutError","node":"manager1","task":"a12653d0eaf6","version":"v1"}
+2026-11-30T15:52:56.970+00:00 +19.056s worker_t=12.390s node=worker2:down frontend=[('lmn62u8disbgcgpw9r0nwfbnu', 'shop_frontend.1', 'manager2', 'Running'), ('k69reojmntx6j4gqznwacg3zd', 'shop_frontend.2', 'manager1', 'Running')] redis=[] HTTP=503 {"error":"ConnectionError","node":"manager2","task":"5fbbf90a32ed","version":"v1"}
+2026-11-30T15:53:02.562+00:00 +24.648s worker_t=17.982s node=worker2:down frontend=[('lmn62u8disbgcgpw9r0nwfbnu', 'shop_frontend.1', 'manager2', 'Running'), ('k69reojmntx6j4gqznwacg3zd', 'shop_frontend.2', 'manager1', 'Running'), ('un2ldi6r6i1stz0bbqlrx5yq1', 'shop_frontend.3', 'worker1', 'Running')] redis=[('jewixnyfapzmnlrxxnd66gn1u', 'shop_redis.1', 'worker1', 'Running')] HTTP=200 {"node":"manager2","requests":1,"task":"5fbbf90a32ed","version":"v1"}
+2026-11-30T15:53:02.562+00:00 +24.648s worker timings seconds={"node_down": 12.38972725, "frontend_3_of_3": 17.981970375, "redis_replacement_running": 17.981970375} first_failed_http=2.1395662080000006 first_recovered_http=17.981970375
+2026-11-30T15:53:02.662+00:00 +24.748s final task history shop_frontend
+ID                          NAME                  IMAGE                       NODE       DESIRED STATE   CURRENT STATE                 ERROR     PORTS
+lmn62u8disbgcgpw9r0nwfbnu   shop_frontend.1       yourrepo/flask-counter:v1   manager2   Running         Running about a minute ago              
+ratd6q06wwe86sv1ftyf8lefc    \_ shop_frontend.1   yourrepo/flask-counter:v1   manager3   Shutdown        Shutdown about a minute ago             
+r5gih2cb9uxkynyd62gcdi8k9    \_ shop_frontend.1   yourrepo/flask-counter:v1   manager2   Shutdown        Shutdown 4 minutes ago                  
+k69reojmntx6j4gqznwacg3zd   shop_frontend.2       yourrepo/flask-counter:v1   manager1   Running         Running about a minute ago              
+pntpj2xvereiw3k6jov578op8    \_ shop_frontend.2   yourrepo/flask-counter:v1   worker2    Shutdown        Shutdown about a minute ago             
+pvouboxgg1s7oveyhrcy2rm9t    \_ shop_frontend.2   yourrepo/flask-counter:v1   manager3   Shutdown        Shutdown 4 minutes ago                  
+un2ldi6r6i1stz0bbqlrx5yq1   shop_frontend.3       yourrepo/flask-counter:v1   worker1    Running         Running 1 second ago                    
+seuxb5a4fol1hh6qmz6c8j036    \_ shop_frontend.3   yourrepo/flask-counter:v1   worker2    Shutdown        Running about a minute ago              
+nhqt3k7afz90tqcq2oeds0sku    \_ shop_frontend.3   yourrepo/flask-counter:v1   worker1    Shutdown        Shutdown about a minute ago             
+k96yt4zj189a64hiolpyjnwk3    \_ shop_frontend.3   yourrepo/flask-counter:v1   manager1   Shutdown        Shutdown 4 minutes ago
+2026-11-30T15:53:02.757+00:00 +24.844s final task history shop_redis
+ID                          NAME               IMAGE            NODE      DESIRED STATE   CURRENT STATE             ERROR     PORTS
+jewixnyfapzmnlrxxnd66gn1u   shop_redis.1       redis:7-alpine   worker1   Running         Running 1 second ago                
+y96vpd30cat3zzjs1vddov7s0    \_ shop_redis.1   redis:7-alpine   worker2   Shutdown        Running 19 seconds ago              
+53uqimg9kuwtvbbzl4v5ahv5v    \_ shop_redis.1   redis:7-alpine   worker1   Shutdown        Shutdown 20 seconds ago
+2026-11-30T15:53:02.758+00:00 +24.844s docker compose start worker2
+2026-11-30T15:53:45.585+00:00 +67.671s node worker2 state=ready
