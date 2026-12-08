@@ -18,6 +18,41 @@
 
 `gateway → orders → payments`, PostgreSQL, Redis. Логи: Filebeat → Elasticsearch → Kibana. Метрики: Prometheus (cAdvisor, exporters). Трейсы: OpenTelemetry → Jaeger (хранение в памяти). Адреса интерфейсов см. в `variant.md`. Приложение пишет JSON-логи с полями `ts`, `level`, `service`, `message`, `trace_id`, `request_id`, `order_id` и др.
 
+## Воспроизведение
+
+В Git сохранена исправленная конфигурация. Команды запускаются из этого каталога и проверяют начальное наполнение БД.
+
+```bash
+bash scripts/preflight.sh
+bash scripts/up.sh
+curl -fsS http://localhost:3001/health
+docker compose exec -T postgres psql -U app -d shop -c 'SELECT count(*) FROM orders;'
+```
+
+Для прогона `before` установите в рабочем `.env` `ORDERS_DB_POOL_MAX=6` и `PAYMENTS_LOG_TIME_MODE=local_naive`. Запустите стенд из свежего клона и сохраните исходные заказы перед генерацией нагрузки.
+
+```bash
+mkdir -p .local
+bash scripts/up.sh
+docker compose exec -T postgres pg_dump -U app -d shop --data-only \
+  --table=orders --table=orders_id_seq > .local/orders-initial.sql
+bash scripts/run_incident.sh --phase before
+```
+
+Для `after` верните `32` и `utc_iso`. Следующие команды возвращают тестовую БД к исходному набору заказов и сбрасывают кэш стенда.
+
+```bash
+set -o pipefail
+bash scripts/up.sh
+test -s .local/orders-initial.sql &&
+  { printf '%s\n' 'TRUNCATE TABLE orders;'; cat .local/orders-initial.sql; printf '%s\n' 'ANALYZE orders;'; } |
+  docker compose exec -T postgres psql -X -U app -d shop -v ON_ERROR_STOP=1 --single-transaction -f - &&
+docker compose exec -T redis redis-cli FLUSHDB &&
+bash scripts/run_incident.sh --phase after
+```
+
+[Сравнение прогонов](report.md#4-исправление)
+
 ## Порядок работы
 
 | Часть | Что делать | ~Время |

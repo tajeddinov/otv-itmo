@@ -1,5 +1,55 @@
 # ОТВ. Лабораторная работа №1
 
+## Запуск
+
+Команды рассчитаны на macOS Apple Silicon с Homebrew и запущенным Docker Desktop.
+
+```bash
+brew install qemu iperf3
+mkdir -p .local/host .local/docker
+/usr/bin/time -l bash benchmark.sh .local/host 8G 2> .local/host/time.txt
+docker compose up -d --build
+docker compose exec -T bench /usr/bin/time -v -o /results/time.txt \
+  bash /lab/benchmark.sh /results 8G
+docker compose down
+```
+
+Для первой установки ВМ скачайте ARM64 ISO Rocky Linux. Скрипт создаст разреженный диск 10 ГиБ и копию UEFI-переменных в `.local/`. [Официальные ISO Rocky Linux](https://download.rockylinux.org/pub/rocky/10/isos/aarch64/)
+
+```bash
+curl -fL https://download.rockylinux.org/pub/rocky/10/isos/aarch64/Rocky-10-latest-aarch64-minimal.iso \
+  -o .local/rocky-minimal.iso
+bash start-vm.sh --install .local/rocky-minimal.iso
+# После установки и выхода из установщика загрузите установленную ВМ.
+bash start-vm.sh --gui
+```
+
+В гостевой системе создайте обычного пользователя с правом `sudo` в установщике. После входа подготовьте утилиты, последовательную консоль и доступ для копирования бенчмарка.
+
+```bash
+sudo dnf install -y iperf3 strace time iproute procps-ng openssh-server
+sudo grubby --update-kernel=ALL --args="console=tty0 console=ttyAMA0,115200n8"
+sudo systemctl enable sshd serial-getty@ttyAMA0.service
+sudo poweroff
+```
+
+Запустите `bash start-vm.sh` на Mac. Во втором терминале замените `rocky_user` именем пользователя гостя и скопируйте скрипт.
+
+```bash
+scp -P 22320 benchmark.sh rocky_user@127.0.0.1:~/
+```
+
+В консоли гостя выполните замеры. Методика трассировки и команды Hard Track находятся в приложениях к отчёту.
+
+```bash
+/usr/bin/time -v -o ~/time.txt bash ~/benchmark.sh ~ 8G
+cp ~/client.json ~/client-time.json
+cp ~/server.json ~/server-time.json
+strace -f -c -o ~/strace_vm.txt bash ~/benchmark.sh ~ 8G
+```
+
+[Полный отчёт](REPORT.md)
+
 ## Временные результаты: ВМ Rocky Linux в QEMU на macOS
 
 Источник: один обычный прогон внутри ВМ, отдельный прогон под `strace` и ручной замер холодного старта.

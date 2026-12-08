@@ -1,0 +1,61 @@
+name: otv-lab6-edge
+services:
+  mqtt:
+    image: eclipse-mosquitto:2.0
+    ports:
+      - 127.0.0.1:1883:1883
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+
+  postgres:
+    image: openremote/postgresql:latest-slim
+    shm_size: 128m
+    environment:
+      TS_TUNE_MEMORY: 512MB
+      TS_TUNE_NUM_CPUS: "2"
+    volumes:
+      - postgres_initialized:/var/lib/postgresql/data
+
+  keycloak:
+    image: openremote/keycloak:latest
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${OR_ADMIN_PASSWORD:?set in .env}
+      KC_HOSTNAME: http://localhost:8080/auth
+      KC_PROXY_HEADERS: xforwarded
+      KC_DB_URL_HOST: postgres
+      JAVA_OPTS_KC_HEAP: "-Xms128m -Xmx512m"
+
+  openremote:
+    image: openremote/manager:1.35.0
+    depends_on:
+      keycloak:
+        condition: service_healthy
+      mqtt:
+        condition: service_started
+    environment:
+      OR_ADMIN_PASSWORD: ${OR_ADMIN_PASSWORD:?set in .env}
+      OR_DB_HOST: postgres
+      OR_KEYCLOAK_HOST: keycloak
+      OR_KEYCLOAK_PUBLIC_URI: http://localhost:8080/auth
+      OR_HOSTNAME: localhost
+      OR_SSL_PORT: "-1"
+      OR_METRICS_ENABLED: "false"
+      JAVA_OPTS_APPEND: "-Xms256m -Xmx1024m -XX:ActiveProcessorCount=2"
+    volumes:
+      - manager_data:/storage
+
+  http:
+    image: nginx:1.28-alpine
+    depends_on:
+      - openremote
+    ports:
+      - 127.0.0.1:8080:8080
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+
+volumes:
+  postgres_initialized:
+  manager_data:
